@@ -1,0 +1,4840 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: AA007-Repomix.xml
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+backend/
+  app/
+    agents/
+      __init__.py
+      common.py
+      decision_agent.py
+      engagement_agent.py
+      fit_sla_agent.py
+      lead_intake_agent.py
+      recency_agent.py
+    core/
+      __init__.py
+    data/
+      seed_leads.py
+    models/
+      __init__.py
+      schemas.py
+    services/
+      __init__.py
+      audit_service.py
+      context_builder.py
+      lead_workflow_graph.py
+      llm_service.py
+      workflow_context.py
+      workflow_service.py
+    __init__.py
+    main.py
+  tests/
+    __init__.py
+    test_health.py
+    test_llm_service.py
+  .env.example
+  Dockerfile
+  requirements.txt
+  test_gemini_workflow.py
+  verify_four_outcomes.py
+docs/
+  course-guides/
+    02_Controlled_LLM_and_Evaluation_Guide.md
+    AA007_Product_Bible.md
+  phase2-evidence/
+    gemini-workflow-integration.txt
+    llm-service-tests.txt
+    openai-429-fallback-note.md
+    phase2-3-final-tests.txt
+    phase2-3-llm-audit.png
+    phase2-3-workflow.png
+  phase23-evidence/
+    PHASE23_EVALUATION.md
+  phase3-evidence/
+    four-outcome-verification.json
+  phase32/
+    ARCHITECTURE.md
+    DEMO_SCENARIOS.md
+    DEMO_SCRIPT.md
+    PRODUCT_OVERVIEW.md
+  PHASE1.3_DOCKER_VALIDATION.md
+frontend/
+  public/
+    favicon.svg
+    icons.svg
+  src/
+    assets/
+      hero.png
+      react.svg
+      vite.svg
+    api.ts
+    App.css
+    App.tsx
+    index.css
+    main.tsx
+  .dockerignore
+  .env.example
+  .gitignore
+  .oxlintrc.json
+  Dockerfile
+  index.html
+  package.json
+  README.md
+  tsconfig.app.json
+  tsconfig.json
+  tsconfig.node.json
+  vite.config.ts
+.dockerignore
+.gitignore
+compose.yaml
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="docs/phase32/ARCHITECTURE.md">
+# Architecture Summary — AA007
+
+## Business Workflow
+
+Business Input → Validation → Shared Workflow Context → Specialized Agents → Deterministic Decision → Conditional Workflow → Controlled LLM Enhancement → Validation/Fallback → Explanation → Audit → Business UI.
+
+## Five Agents
+
+1. Lead Intake Agent — validates and normalizes lead information.
+2. Recency Agent — evaluates contact recency.
+3. Engagement Agent — evaluates approved engagement events.
+4. Fit & SLA Agent — evaluates declared fit and follow-up commitments.
+5. Lead Priority Decision Agent — combines agent results and applies deterministic recommendation rules.
+
+## Orchestration
+
+LangGraph organizes the agent workflow. Conditional routing uses business conditions rather than LLM-generated authority.
+
+## Controlled LLM
+
+The approved LLM role is sales-note summarization and intent-tag extraction. Output is validated. Provider failure or invalid output must not change the deterministic recommendation.
+
+## Explanation and Audit
+
+The workflow exposes recommendation reasons, evidence, agent results and an audit reference.
+
+## Authority Boundary
+
+The deterministic decision is authoritative. The LLM cannot calculate priority, override the recommendation or control workflow routing.
+</file>
+
+<file path="docs/phase32/DEMO_SCENARIOS.md">
+# Reproducible Demo Scenarios — AA007
+
+Use the existing seeded demonstration leads or the equivalent verified test inputs. Do not invent lead identifiers.
+
+## Scenario 1 — Incomplete Lead Information
+
+Business condition:
+A lead is missing mandatory information.
+
+Expected recommendation:
+REQUEST_DATA.
+
+Demonstrate:
+- Lead input
+- Validation result
+- Recommendation
+- Missing-data explanation
+- Evidence and audit reference
+
+## Scenario 2 — High-Priority Lead
+
+Business condition:
+A lead has high declared fit, recent contact and engagement, or an overdue committed follow-up.
+
+Expected recommendation:
+FOLLOW_UP_NOW.
+
+Demonstrate:
+- Lead details
+- Recency and engagement evidence
+- Deterministic recommendation
+- Explanation and agent trace
+
+## Scenario 3 — Stale Lead
+
+Business condition:
+A lead has stale contact and low engagement.
+
+Expected recommendation:
+NURTURE.
+
+Demonstrate:
+- Lead details
+- Engagement and recency evidence
+- Conditional workflow result
+- Recommendation explanation
+
+## Additional Verified Outcome
+
+FOLLOW_UP_SOON is the default when no higher-priority rule applies. The four-outcome verification is retained in `docs/phase3-evidence/four-outcome-verification.json`.
+
+## LLM Demonstration
+
+Where provider configuration permits, demonstrate a successful controlled LLM enhancement and a fallback case. Verify that neither changes the deterministic recommendation.
+</file>
+
+<file path="docs/phase32/DEMO_SCRIPT.md">
+# AA007 — 2 to 3 Minute Demo Script
+
+## 1. Business Problem (20 seconds)
+Sales teams need to prioritize lead follow-up consistently using business evidence instead of manual guesswork.
+
+## 2. Product Input (20 seconds)
+Show the lead information and explain the relevant contact, engagement, fit and follow-up fields.
+
+## 3. Agent Workflow (30 seconds)
+Explain the five specialized agents and how LangGraph coordinates their execution.
+
+## 4. Recommendation (30 seconds)
+Show the deterministic recommendation and explain the business conditions that triggered it.
+
+## 5. Explainability and Audit (25 seconds)
+Open the advanced details and show agent outputs, evidence, reasons and audit reference.
+
+## 6. Conditional Scenario (20 seconds)
+Demonstrate a different business condition and its corresponding recommendation.
+
+## 7. Controlled LLM (20 seconds)
+Show the approved language-enhancement role and, where available, the deterministic fallback. Explain that the LLM cannot change the recommendation.
+
+## 8. Business Value (15 seconds)
+AA007 helps sales teams make more consistent, explainable and reviewable follow-up decisions while keeping customer contact under human control.
+</file>
+
+<file path="docs/phase32/PRODUCT_OVERVIEW.md">
+# Product Overview — AA007
+
+## Product
+Lead Follow-up Prioritization Intelligence
+
+## Business Problem
+Sales teams need a consistent and explainable way to decide which leads require attention.
+
+## Solution
+AA007 evaluates lead recency, engagement, declared fit and follow-up commitments through five specialized agents and deterministic business rules.
+
+## Primary Users
+- Sales coordinators
+- Inside sales representatives
+- Sales operations leads
+
+## Business Value
+- More consistent follow-up prioritization
+- Transparent reasons behind recommendations
+- Evidence-based next-action guidance
+- Reviewable workflow and audit information
+
+## Decision Authority
+Deterministic business rules determine the recommendation. Controlled LLM enhancement supports approved language tasks only. People retain responsibility for customer contact.
+</file>
+
+<file path="backend/app/agents/__init__.py">
+
+</file>
+
+<file path="backend/app/agents/common.py">
+from app.models.schemas import AgentResult
+from app.services.workflow_context import WorkflowContext
+
+
+def record_result(
+    context: WorkflowContext,
+    result: AgentResult,
+) -> AgentResult:
+    context.agent_results.append(result)
+    context.evidence.extend(result.evidence)
+    return result
+</file>
+
+<file path="backend/app/agents/decision_agent.py">
+from app.models.schemas import AgentResult
+from app.services.workflow_context import WorkflowContext
+from app.agents.common import record_result
+
+
+class LeadPriorityDecisionAgent:
+
+    name = "Lead Priority Decision Agent"
+
+    REQUIRED_AGENTS = {
+        "Lead Intake Agent",
+        "Recency Agent",
+        "Engagement Agent",
+        "Fit & SLA Agent",
+    }
+
+    def run(self, context: WorkflowContext) -> AgentResult:
+
+        results = {
+            item.agent_name: item
+            for item in context.agent_results
+            if item.agent_name != self.name
+        }
+
+        completed = set(results)
+
+        if not self.REQUIRED_AGENTS.issubset(completed):
+            result = AgentResult(
+                agent_name=self.name,
+                status="INCOMPLETE",
+                summary="Required agent results are missing.",
+                evidence=[
+                    f"Completed agents: {len(self.REQUIRED_AGENTS.intersection(completed))} of 4."
+                ],
+                details={
+                    "recommendation": None,
+                    "triggered_rules": [],
+                },
+            )
+            return record_result(context, result)
+
+        intake = results["Lead Intake Agent"]
+        recency = results["Recency Agent"]
+        engagement = results["Engagement Agent"]
+        fit_sla = results["Fit & SLA Agent"]
+
+        recommendation = None
+        triggered_rules = []
+        reasons = []
+
+        # Rule 1: Missing mandatory lead information.
+        issues = intake.details.get("issues", [])
+
+        if intake.status != "PASS" or issues:
+            recommendation = "REQUEST_DATA"
+            triggered_rules.append("AA007-RULE-01")
+            reasons.extend(
+                issues or ["Lead intake validation did not pass."]
+            )
+
+        # Rule 2: A committed follow-up is overdue.
+        elif fit_sla.details.get("overdue") is True:
+            recommendation = "FOLLOW_UP_NOW"
+            triggered_rules.append("AA007-RULE-02")
+            reasons.append(
+                "A committed follow-up is overdue."
+            )
+
+        # Rule 3: High fit, recent contact and recorded engagement.
+        elif (
+            fit_sla.details.get("declared_fit") == "HIGH"
+            and recency.status == "RECENT"
+            and engagement.status in {"HIGH", "MODERATE"}
+        ):
+            recommendation = "FOLLOW_UP_NOW"
+            triggered_rules.append("AA007-RULE-03")
+            reasons.extend([
+                "Declared fit is HIGH.",
+                "Lead contact is recent.",
+                "Engagement activity is recorded.",
+            ])
+
+        # Rule 4: Stale contact and no engagement.
+        elif (
+            recency.status == "STALE"
+            and engagement.status == "LOW"
+        ):
+            recommendation = "NURTURE"
+            triggered_rules.append("AA007-RULE-04")
+            reasons.extend([
+                "Lead contact is stale.",
+                "No engagement events are recorded.",
+            ])
+
+        # Rule 5: Default deterministic outcome.
+        else:
+            recommendation = "FOLLOW_UP_SOON"
+            triggered_rules.append("AA007-RULE-05")
+            reasons.append(
+                "No immediate-follow-up or nurture rule was triggered."
+            )
+
+        evidence = [
+            f"Recommendation: {recommendation}",
+            *reasons,
+            f"Rules triggered: {', '.join(triggered_rules)}",
+        ]
+
+        result = AgentResult(
+            agent_name=self.name,
+            status="DECIDED",
+            summary=f"Recommendation: {recommendation}",
+            evidence=evidence,
+            details={
+                "recommendation": recommendation,
+                "triggered_rules": triggered_rules,
+                "reasons": reasons,
+                "agents_considered": sorted(self.REQUIRED_AGENTS),
+            },
+        )
+
+        return record_result(context, result)
+</file>
+
+<file path="backend/app/agents/engagement_agent.py">
+from app.models.schemas import AgentResult
+from app.services.workflow_context import WorkflowContext
+from app.agents.common import record_result
+
+
+class EngagementAgent:
+
+    name = "Engagement Agent"
+
+    def run(self, context: WorkflowContext) -> AgentResult:
+        events = context.lead.engagement_events
+
+        event_types = [event.event_type.upper() for event in events]
+
+        if not events:
+            status = "LOW"
+            summary = "No engagement events are recorded."
+        elif len(events) >= 2:
+            status = "HIGH"
+            summary = "Multiple engagement events are recorded."
+        else:
+            status = "MODERATE"
+            summary = "One engagement event is recorded."
+
+        evidence = [
+            f"Recorded engagement events: {len(events)}."
+        ]
+
+        evidence.extend(
+            f"Engagement event: {event_type}"
+            for event_type in event_types
+        )
+
+        result = AgentResult(
+            agent_name=self.name,
+            status=status,
+            summary=summary,
+            evidence=evidence,
+            details={
+                "event_count": len(events),
+                "event_types": event_types,
+            },
+        )
+
+        return record_result(context, result)
+</file>
+
+<file path="backend/app/agents/fit_sla_agent.py">
+from datetime import datetime, timezone
+
+from app.models.schemas import AgentResult
+from app.services.workflow_context import WorkflowContext
+from app.agents.common import record_result
+
+
+class FitSlaAgent:
+
+    name = "Fit & SLA Agent"
+
+    def run(self, context: WorkflowContext) -> AgentResult:
+        lead = context.lead
+        fit = (lead.declared_fit or "").upper()
+        follow_up = lead.pending_follow_up
+
+        evidence = [
+            f"Declared fit: {fit or 'NOT PROVIDED'}.",
+            f"Follow-up committed: {follow_up.committed}.",
+        ]
+
+        if follow_up.due_at is None:
+            overdue = False
+            evidence.append("No follow-up due date is available.")
+        else:
+            due_at = follow_up.due_at
+
+            if due_at.tzinfo is None:
+                due_at = due_at.replace(tzinfo=timezone.utc)
+
+            overdue = (
+                follow_up.committed
+                and due_at < datetime.now(timezone.utc)
+            )
+
+            evidence.append(
+                f"Follow-up due date: {due_at.isoformat()}."
+            )
+
+        if overdue:
+            sla_status = "OVERDUE"
+        elif follow_up.committed:
+            sla_status = "COMMITTED"
+        else:
+            sla_status = "NO_COMMITMENT"
+
+        result = AgentResult(
+            agent_name=self.name,
+            status="PASS",
+            summary="Lead fit and follow-up commitment evaluated.",
+            evidence=evidence,
+            details={
+                "declared_fit": fit or None,
+                "sla_status": sla_status,
+                "overdue": overdue,
+            },
+        )
+
+        return record_result(context, result)
+</file>
+
+<file path="backend/app/agents/lead_intake_agent.py">
+from app.models.schemas import AgentResult
+from app.services.workflow_context import WorkflowContext
+from app.agents.common import record_result
+
+
+class LeadIntakeAgent:
+
+    name = "Lead Intake Agent"
+
+    def run(self, context: WorkflowContext) -> AgentResult:
+        lead = context.lead
+        issues = []
+
+        if lead.contact is None:
+            issues.append("Contact details are missing.")
+        elif not lead.contact.name and not lead.contact.email and not lead.contact.phone:
+            issues.append("At least one contact identifier is required.")
+
+        if lead.stage is None:
+            issues.append("Lead stage is missing.")
+
+        if not lead.source:
+            issues.append("Lead source is missing.")
+
+        if issues:
+            result = AgentResult(
+                agent_name=self.name,
+                status="NEEDS_DATA",
+                summary="Required lead information is incomplete.",
+                evidence=issues,
+                details={"issues": issues},
+            )
+        else:
+            evidence = [
+                f"Lead ID: {lead.lead_id}",
+                f"Lead stage: {lead.stage.value}",
+                f"Lead source: {lead.source}",
+            ]
+            result = AgentResult(
+                agent_name=self.name,
+                status="PASS",
+                summary="Lead intake validation passed.",
+                evidence=evidence,
+                details={"lead_id": lead.lead_id},
+            )
+
+        return record_result(context, result)
+</file>
+
+<file path="backend/app/agents/recency_agent.py">
+from datetime import date
+
+from app.models.schemas import AgentResult
+from app.services.workflow_context import WorkflowContext
+from app.agents.common import record_result
+
+
+class RecencyAgent:
+
+    name = "Recency Agent"
+
+    def run(self, context: WorkflowContext) -> AgentResult:
+        lead = context.lead
+        today = date.today()
+
+        evidence = [f"Lead age: {lead.age_days} days."]
+
+        if lead.last_contact_date is None:
+            evidence.append("Last contact date is unavailable.")
+            status = "MISSING_DATA"
+            summary = "Cannot evaluate last-contact recency."
+            recency_days = None
+        else:
+            recency_days = (today - lead.last_contact_date).days
+            evidence.append(f"Days since last contact: {recency_days}.")
+
+            if recency_days < 0:
+                status = "INVALID_DATA"
+                summary = "Last contact date is in the future."
+            elif recency_days <= 3:
+                status = "RECENT"
+                summary = "Lead was contacted recently."
+            elif recency_days <= 14:
+                status = "MODERATE"
+                summary = "Lead contact is moderately recent."
+            else:
+                status = "STALE"
+                summary = "Lead has not been contacted recently."
+
+        result = AgentResult(
+            agent_name=self.name,
+            status=status,
+            summary=summary,
+            evidence=evidence,
+            details={
+                "lead_age_days": lead.age_days,
+                "days_since_last_contact": recency_days,
+            },
+        )
+        return record_result(context, result)
+</file>
+
+<file path="backend/app/core/__init__.py">
+
+</file>
+
+<file path="backend/app/data/seed_leads.py">
+from datetime import date, datetime, timedelta, timezone
+
+from app.models.schemas import (
+    ContactDetails,
+    EngagementEvent,
+    LeadRecord,
+    LeadStage,
+    PendingFollowUp,
+)
+
+today = date.today()
+now = datetime.now(timezone.utc)
+
+
+SAMPLE_LEADS: list[LeadRecord] = [
+    LeadRecord(
+        lead_id="AA007-HOT-001",
+        contact=ContactDetails(
+            name="Aarav Thomas",
+            email="aarav@example.com",
+            phone="+91-9000000001",
+        ),
+        source="Website",
+        age_days=1,
+        last_contact_date=today,
+        engagement_events=[
+            EngagementEvent(
+                event_type="INQUIRY",
+                occurred_at=today,
+                description="Submitted a recent product inquiry",
+            ),
+            EngagementEvent(
+                event_type="CALL_REQUEST",
+                occurred_at=today,
+                description="Requested a sales call",
+            ),
+        ],
+        declared_need="Needs a product demonstration",
+        declared_fit="HIGH",
+        stage=LeadStage.NEW,
+        pending_follow_up=PendingFollowUp(
+            committed=True,
+            due_at=now - timedelta(hours=2),
+            description="Committed callback is overdue",
+        ),
+    ),
+    LeadRecord(
+        lead_id="AA007-WARM-001",
+        contact=ContactDetails(
+            name="Meera Joseph",
+            email="meera@example.com",
+        ),
+        source="Referral",
+        age_days=5,
+        last_contact_date=today - timedelta(days=2),
+        engagement_events=[
+            EngagementEvent(
+                event_type="EMAIL_REPLY",
+                occurred_at=today - timedelta(days=2),
+                description="Replied to a sales email",
+            ),
+        ],
+        declared_need="Evaluating available options",
+        declared_fit="MEDIUM",
+        stage=LeadStage.CONTACTED,
+        pending_follow_up=PendingFollowUp(
+            committed=False,
+            description="No committed follow-up deadline",
+        ),
+    ),
+    LeadRecord(
+        lead_id="AA007-STALE-001",
+        contact=ContactDetails(
+            name="Rohan Mathew",
+            email="rohan@example.com",
+        ),
+        source="Event",
+        age_days=45,
+        last_contact_date=today - timedelta(days=40),
+        engagement_events=[],
+        declared_need="No recent need update",
+        declared_fit="LOW",
+        stage=LeadStage.NEW,
+        pending_follow_up=PendingFollowUp(
+            committed=False,
+            description="No pending committed follow-up",
+        ),
+    ),
+]
+
+
+def get_seed_leads() -> list[LeadRecord]:
+    """Return fresh model instances for the demo dataset."""
+    return [lead.model_copy(deep=True) for lead in SAMPLE_LEADS]
+
+
+def get_seed_lead(lead_id: str) -> LeadRecord | None:
+    """Find one demo lead by its ID."""
+    for lead in get_seed_leads():
+        if lead.lead_id == lead_id:
+            return lead
+    return None
+</file>
+
+<file path="backend/app/models/__init__.py">
+
+</file>
+
+<file path="backend/app/services/__init__.py">
+
+</file>
+
+<file path="backend/app/services/context_builder.py">
+from app.models.schemas import LeadRecord
+from app.services.workflow_context import WorkflowContext, build_workflow_context
+
+
+class ContextBuilder:
+    """Prepare validated lead data for the agent workflow."""
+
+    @staticmethod
+    def build(lead: LeadRecord) -> WorkflowContext:
+        return build_workflow_context(lead)
+</file>
+
+<file path="backend/app/services/workflow_context.py">
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from pydantic import BaseModel, Field
+
+from app.models.schemas import AgentResult, LeadRecord
+
+
+class WorkflowContext(BaseModel):
+    workflow_id: str
+    created_at: datetime
+    lead: LeadRecord
+    agent_results: list[AgentResult] = Field(default_factory=list)
+    evidence: list[str] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)
+    metadata: dict[str, str] = Field(default_factory=dict)
+
+
+def build_workflow_context(lead: LeadRecord) -> WorkflowContext:
+    """
+    Create an isolated shared context for one lead-analysis run.
+
+    Each run receives a unique ID and its own copy of the lead.
+    """
+    return WorkflowContext(
+        workflow_id=f"AA007-{uuid4().hex[:12].upper()}",
+        created_at=datetime.now(timezone.utc),
+        lead=lead.model_copy(deep=True),
+        metadata={
+            "case_id": "AA007",
+            "case_name": "Lead Follow-up Prioritization Intelligence",
+            "workflow_status": "INITIALIZED",
+        },
+    )
+
+
+def add_agent_result(
+    context: WorkflowContext,
+    result: AgentResult,
+) -> None:
+    """Add one agent's structured result to the shared context."""
+    context.agent_results.append(result)
+    context.evidence.extend(result.evidence)
+
+
+def add_workflow_error(
+    context: WorkflowContext,
+    message: str,
+) -> None:
+    """Record an error without losing the workflow context."""
+    context.errors.append(message)
+</file>
+
+<file path="backend/app/__init__.py">
+
+</file>
+
+<file path="backend/tests/__init__.py">
+
+</file>
+
+<file path="backend/.env.example">
+# Optional controlled LLM enhancement configuration
+# Never commit real API keys.
+
+LLM_PROVIDER=openai
+LLM_MODEL=
+LLM_API_KEY=
+LLM_TIMEOUT=10
+</file>
+
+<file path="backend/test_gemini_workflow.py">
+from dotenv import load_dotenv
+load_dotenv("backend/.env", override=True)
+
+from app.models.schemas import LeadRecord, LeadStage, EngagementEvent
+from app.services.lead_workflow_graph import LeadWorkflowGraph
+from app.services.audit_service import audit_service
+
+lead = LeadRecord(
+    lead_id="GEMINI-INTEGRATION-001",
+    source="Website",
+    age_days=5,
+    engagement_events=[
+        EngagementEvent(
+            event_type="DEMO_REQUEST",
+            occurred_at="2026-11-22"
+        )
+    ],
+    sales_notes="Customer requested a product demo, asked about pricing, and plans to decide next month.",
+    declared_fit="HIGH",
+    stage=LeadStage.QUALIFIED
+)
+
+result = LeadWorkflowGraph().run(lead)
+response = result["response"].model_dump(mode="json")
+audit = audit_service.get_audit_record(response["audit_reference"])
+metadata = response["llm_metadata"]
+
+print("\n========== WORKFLOW RESULT ==========")
+print("Recommendation:", response["recommendation"])
+print("Priority score:", response["priority_score"])
+print("Summary:", response["llm_summary"])
+print("Intent tags:", response["llm_intent_tags"])
+print("LLM metadata:", metadata)
+print("Graph trace:", result["graph_trace"])
+
+print("\n========== AUDIT ==========")
+print("Audit found:", audit is not None)
+if audit:
+    print("Audit recommendation:", audit["final_recommendation"])
+    print("Audit LLM metadata:", audit["llm_metadata"])
+
+checks = {
+    "Gemini provider": metadata.get("provider") == "gemini",
+    "Real LLM execution": metadata.get("llm_used") == "True",
+    "Success status": metadata.get("status") == "success",
+    "Validation passed": metadata.get("validation_status") == "passed",
+    "No fallback": metadata.get("fallback_used") == "False",
+    "Audit stored": audit is not None,
+    "Recommendation preserved": audit is not None and audit["final_recommendation"] == response["recommendation"],
+}
+
+print("\n========== ACCEPTANCE CHECKS ==========")
+for name, passed in checks.items():
+    print(("PASS" if passed else "FAIL") + ": " + name)
+
+print("\nRESULT:", "ALL CHECKS PASSED" if all(checks.values()) else "CHECKS NEED REVIEW")
+</file>
+
+<file path="backend/verify_four_outcomes.py">
+import json
+from datetime import date, timedelta
+
+from app.main import workflow_service
+from app.models.schemas import (
+    ContactDetails,
+    EngagementEvent,
+    LeadRecord,
+    LeadStage,
+    PendingFollowUp,
+    WorkflowRequest,
+)
+
+today = date.today()
+
+scenarios = [
+    {
+        "name": "REQUEST_DATA",
+        "expected": "REQUEST_DATA",
+        "lead": LeadRecord(
+            lead_id="PHASE31-REQUEST-DATA",
+            contact=None,
+            source="Website",
+            age_days=2,
+            last_contact_date=today,
+            declared_fit="HIGH",
+            stage=LeadStage.NEW,
+        ),
+    },
+    {
+        "name": "FOLLOW_UP_NOW",
+        "expected": "FOLLOW_UP_NOW",
+        "lead": LeadRecord(
+            lead_id="PHASE31-FOLLOW-UP-NOW",
+            contact=ContactDetails(name="Demo High Fit"),
+            source="Website",
+            age_days=1,
+            last_contact_date=today,
+            engagement_events=[
+                EngagementEvent(
+                    event_type="INQUIRY",
+                    occurred_at=today,
+                    description="Recent product inquiry",
+                )
+            ],
+            declared_fit="HIGH",
+            stage=LeadStage.NEW,
+            pending_follow_up=PendingFollowUp(committed=False),
+        ),
+    },
+    {
+        "name": "NURTURE",
+        "expected": "NURTURE",
+        "lead": LeadRecord(
+            lead_id="PHASE31-NURTURE",
+            contact=ContactDetails(name="Demo Stale Lead"),
+            source="Event",
+            age_days=30,
+            last_contact_date=today - timedelta(days=20),
+            engagement_events=[],
+            declared_fit="LOW",
+            stage=LeadStage.NEW,
+            pending_follow_up=PendingFollowUp(committed=False),
+        ),
+    },
+    {
+        "name": "FOLLOW_UP_SOON",
+        "expected": "FOLLOW_UP_SOON",
+        "lead": LeadRecord(
+            lead_id="PHASE31-FOLLOW-UP-SOON",
+            contact=ContactDetails(name="Demo Moderate Lead"),
+            source="Referral",
+            age_days=8,
+            last_contact_date=today - timedelta(days=7),
+            engagement_events=[
+                EngagementEvent(
+                    event_type="EMAIL_REPLY",
+                    occurred_at=today - timedelta(days=7),
+                    description="One recorded email reply",
+                )
+            ],
+            declared_fit="MEDIUM",
+            stage=LeadStage.CONTACTED,
+            pending_follow_up=PendingFollowUp(committed=False),
+        ),
+    },
+]
+
+results = []
+failures = 0
+
+for scenario in scenarios:
+    response = workflow_service.run(
+        WorkflowRequest(lead=scenario["lead"])
+    )
+
+    actual = response.recommendation
+    passed = actual == scenario["expected"]
+
+    if not passed:
+        failures += 1
+
+    item = {
+        "scenario": scenario["name"],
+        "expected": scenario["expected"],
+        "actual": actual,
+        "passed": passed,
+        "lead_id": response.lead_id,
+        "triggered_rules": response.triggered_rules,
+        "reasons": response.reasons,
+        "evidence": response.evidence,
+        "audit_reference": response.audit_reference,
+        "llm_metadata": response.llm_metadata,
+    }
+    results.append(item)
+
+    print(
+        f"{'PASS' if passed else 'FAIL'} | "
+        f"{scenario['name']} | "
+        f"expected={scenario['expected']} | actual={actual}"
+    )
+    print(f"  Rules: {response.triggered_rules}")
+    print(f"  Audit: {response.audit_reference}")
+
+output = {
+    "phase": "3.1",
+    "test": "four_deterministic_recommendation_outcomes",
+    "total": len(results),
+    "passed": len(results) - failures,
+    "failed": failures,
+    "results": results,
+}
+
+with open(
+    "../docs/phase3-evidence/four-outcome-verification.json",
+    "w",
+    encoding="utf-8",
+) as file:
+    json.dump(output, file, indent=2, ensure_ascii=False)
+
+print(f"\nRESULT: {len(results) - failures}/{len(results)} passed")
+
+if failures:
+    raise SystemExit(1)
+
+print("Evidence saved: docs/phase3-evidence/four-outcome-verification.json")
+</file>
+
+<file path="docs/course-guides/02_Controlled_LLM_and_Evaluation_Guide.md">
+# RealRails Batch 2 — Controlled LLM & Evaluation Guide
+## Purpose
+
+Use this guide for Phase 2.3.
+
+The application already has:
+
+- deterministic domain logic
+- explainable recommendations
+- audit evidence
+- LangGraph orchestration
+- conditional routing
+
+The LLM should add a **specific capability**, not become the authority for the entire product.
+
+---
+
+# 1. Product Bible Controls the LLM Role
+
+Read:
+
+> **Future Controlled LLM Opportunity**
+
+from the selected Product Bible.
+
+Use that as the approved LLM boundary.
+
+Do not add a different LLM use just because it is easier.
+
+---
+
+# 2. Appropriate LLM Roles
+
+Examples:
+
+- explanation generation
+- summarization
+- extraction from unstructured notes
+- reason extraction
+- approved text classification
+- constrained interpretation
+
+Use the smallest useful capability.
+
+---
+
+# 3. Preferred Architecture
+
+```text
+Deterministic Workflow
+        ↓
+Deterministic Decision
+        ↓
+LLM Enhancement
+        ↓
+Output Validation
+        ↓
+Fallback if Required
+        ↓
+Presentation / Explanation
+        ↓
+Audit
+```
+
+If the Product Bible defines LLM input interpretation, the LLM may sit earlier, but the structured output must be validated before deterministic processing continues.
+
+---
+
+# 4. LLM Adapter Boundary
+
+Prefer one clear service boundary such as:
+
+```text
+LLMService
+  ├─ build_prompt()
+  ├─ invoke()
+  ├─ validate_output()
+  └─ fallback()
+```
+
+Do not spread raw provider calls through many agents.
+
+Provider-specific SDK details should remain isolated.
+
+---
+
+# 5. Configuration
+
+Use environment variables for:
+
+```text
+LLM_PROVIDER
+LLM_MODEL
+LLM_API_KEY
+LLM_TIMEOUT
+```
+
+Exact names may differ.
+
+Never commit API keys.
+
+Provide an `.env.example` with placeholders only.
+
+---
+
+# 6. Prompt Contract
+
+A controlled prompt should clearly define:
+
+- task
+- allowed input
+- expected output
+- forbidden assumptions
+- output schema/format
+- instruction not to invent missing facts
+
+Example pattern:
+
+```text
+ROLE:
+Generate a concise explanation of the supplied deterministic evidence.
+
+INPUT:
+<structured evidence>
+
+RULES:
+- do not change the decision
+- do not invent facts
+- mention only supplied evidence
+- return the required JSON structure
+```
+
+Adapt to the Product Bible.
+
+---
+
+# 7. Structured Output
+
+Prefer structured output such as:
+
+```json
+{
+  "summary": "...",
+  "reasons": ["..."],
+  "confidence_note": "... "
+}
+```
+
+Validate:
+
+- expected fields
+- type
+- length/limits
+- allowed categories if relevant
+
+Reject/fallback on malformed output.
+
+---
+
+# 8. Failure Handling
+
+Plan for:
+
+- timeout
+- provider unavailable
+- authentication/configuration error
+- malformed response
+- empty response
+- output outside allowed schema
+
+A practical fallback may be:
+
+```text
+LLM Failure
+   ↓
+Deterministic Template Explanation
+```
+
+The workflow should not become unusable only because the LLM is unavailable when a deterministic fallback is possible.
+
+---
+
+# 9. Trace / Audit
+
+Record non-secret metadata such as:
+
+```text
+llm_used
+provider
+model
+status
+fallback_used
+validation_status
+```
+
+Do not record API keys.
+
+Avoid logging sensitive raw content unnecessarily.
+
+---
+
+# 10. Evaluation — Keep It Small
+
+Run 3–5 scenarios.
+
+Suggested categories:
+
+1. normal valid input
+2. ambiguous/difficult input
+3. provider failure/timeout
+4. malformed output/fallback
+5. Product Bible edge case
+
+For each scenario capture:
+
+| Field | Example |
+|---|---|
+| Scenario | Normal |
+| Deterministic Outcome | REVIEW |
+| LLM Role | Explanation |
+| LLM Status | Success |
+| Validation | Pass |
+| Fallback | No |
+| Final Result Safe? | Yes |
+
+A GitHub comment/table is sufficient.
+
+No long evaluation document is required.
+
+---
+
+# 11. Guardrails
+
+At minimum:
+
+- bounded LLM task
+- prompt constraints
+- structured/validated output
+- timeout
+- error handling
+- fallback
+- secret management
+- traceability
+
+Do not claim that these make an internship MVP production-ready.
+
+---
+
+# 12. Do Not Force Extra Technology
+
+Phase 2.3 does not automatically require:
+
+- RAG
+- vector database
+- MCP
+- knowledge graph
+- persistent memory
+- fine-tuning
+- local GPU hosting
+- Kubernetes
+
+Add them only if the Product Bible and current post explicitly require them.
+
+---
+
+# 13. Final Phase 2 Quality Check
+
+- [ ] deterministic business authority still works
+- [ ] LangGraph workflow still works
+- [ ] conditional routes still work
+- [ ] LLM has one clear Product Bible-aligned role
+- [ ] output is validated
+- [ ] fallback is demonstrated
+- [ ] LLM use is traceable
+- [ ] 3–5 scenarios evaluated
+- [ ] secrets are not committed
+- [ ] final Repomix generated
+</file>
+
+<file path="docs/course-guides/AA007_Product_Bible.md">
+# AA007 — Lead Follow-up Prioritization Intelligence
+## RealRails Agentic AI Batch 2 — Product Bible
+
+> **Role of this file:** This Product Bible is the domain source of truth for this case study.
+> **Architecture rule:** Implement this case using the standard RealRails deterministic Agentic AI architecture.
+> **Phase rule:** Do not introduce LangGraph or LLM features before the relevant later phase.
+
+| Field | Value |
+|---|---|
+| Case ID | `AA007` |
+| Domain | Sales Operations |
+| Complexity | Easy |
+| Core Pattern | Business Input → Context → Domain Agents → Deterministic Rules → Decision → Explanation → Audit |
+
+---
+
+## 1. Product / Case Name
+
+**Lead Follow-up Prioritization Intelligence**
+
+## 2. Business Problem
+
+Sales teams need a consistent way to prioritize lead follow-up using recency, engagement, fit, and pending actions rather than manual guesswork.
+
+## 3. Primary Users / Actors
+
+- Sales coordinator
+- Inside sales representative
+- Sales operations lead
+
+## 4. MVP Objective
+
+Recommend follow-up priority and next operational action using transparent deterministic scoring.
+
+## 5. Business Input
+
+Lead record with source, age, last-contact date, engagement events, declared need, lead stage, and pending follow-up.
+
+## 6. Expected Final Output / Recommendation
+
+Recommended action: FOLLOW_UP_NOW / FOLLOW_UP_SOON / NURTURE / REQUEST_DATA, with score, reasons, and evidence.
+
+## 7. Domain Data Required
+
+- Seeded lead records
+- Engagement events
+- Lead stage rules
+- Follow-up SLA rules
+- Configured scoring weights
+
+Use seeded/sample data for the internship MVP unless the current GitHub post explicitly allows an external integration.
+
+## 8. Agent Definitions
+
+The case should use the following agent responsibilities. Agent names may be adapted slightly in code, but their business responsibility must remain clear.
+
+| Agent | Responsibility | Main Input | Main Output |
+|---|---|---|---|
+| Lead Intake Agent | Validates lead fields and normalizes stage/source. | `lead_record` | `validated_lead` |
+| Recency Agent | Scores lead age and last-contact recency. | `validated_lead` | `recency_score` |
+| Engagement Agent | Scores approved interaction events. | `validated_lead + engagement_events` | `engagement_score` |
+| Fit & SLA Agent | Applies declared-fit and pending-follow-up SLA rules. | `validated_lead + rules` | `fit_score, sla_flags` |
+| Lead Priority Decision Agent | Combines scores into a follow-up recommendation. | `all agent outputs` | `final_recommendation` |
+
+## 9. Agent Responsibilities
+
+Each specialized agent must:
+
+- perform one clear business responsibility
+- consume structured input from the current workflow context
+- produce a structured output
+- avoid making decisions outside its boundary
+- expose enough evidence for later explanation and audit
+
+The **Decision Agent** combines prior agent outputs into the final structured recommendation.
+
+## 10. Agent Inputs and Outputs
+
+Use explicit structured models for:
+
+- original business input
+- validated/normalized input
+- each agent output
+- decision result
+- explanation/evidence
+- audit reference
+
+Do not pass unstructured blobs between agents when a small structured contract is practical.
+
+## 11. Run-Scoped Shared Workflow Context
+
+The workflow context should contain at least:
+
+- `workflow_id`
+- `lead_record`
+- `validated_lead`
+- `recency_score`
+- `engagement_score`
+- `fit_score`
+- `sla_flags`
+- `agent_outputs`
+- `final_recommendation`
+- `explanation`
+- `audit_reference`
+- `errors`
+
+This is **run-scoped shared workflow context**, not long-term AI memory.
+
+## 12. Deterministic Rules / Validation / Scoring
+
+1. Overdue committed follow-up → FOLLOW_UP_NOW.
+2. High fit + recent engagement → high priority.
+3. Low engagement and old lead → NURTURE.
+4. Missing mandatory contact/stage data → REQUEST_DATA.
+5. Use only business engagement data; no sensitive personal profiling.
+
+The same valid input and the same configured rules should produce the same result.
+
+## 13. Decision / Recommendation Logic
+
+Calculate weighted priority score and apply SLA overrides before mapping to a follow-up action.
+
+The final response should contain:
+
+- `status` / recommended action
+- score or priority where relevant
+- short reasons
+- triggered rules / evidence
+- agent output references where useful
+- audit reference
+
+## 14. Execution Flow
+
+```text
+Business Input
+    ↓
+Input Validation / Adapter
+    ↓
+Context Builder
+    ↓
+Run-Scoped Shared Workflow Context
+    ↓
+Specialized Domain Agents
+    ↓
+Deterministic Rules / Scoring
+    ↓
+Decision / Recommendation Agent
+    ↓
+Structured Recommendation
+    ↓
+Explanation + Evidence
+    ↓
+Audit Trail
+    ↓
+Business UI
+```
+
+The implementation may run agents sequentially in Phase 1. Later phases will evolve orchestration using LangGraph.
+
+## 15. Explanation and Evidence Requirements
+
+The application must make it possible to understand:
+
+- which agents executed
+- what each agent concluded
+- which rules or thresholds triggered
+- why the final recommendation was selected
+- what important limitations or missing data affected the result
+
+The explanation must not invent evidence that is not present in the workflow state.
+
+## 16. Audit Requirements
+
+Record at minimum:
+
+- `workflow_id`
+- request/input reference
+- execution timestamp
+- agent execution sequence
+- major agent outputs
+- triggered decision rules
+- final recommendation
+- errors or fallback state
+
+An in-memory audit store is acceptable for the internship MVP unless a later phase explicitly requires persistence.
+
+## 17. Sample Scenarios
+
+| Scenario | Input / Condition | Expected Behaviour |
+|---|---|---|
+| Hot lead | Recent inquiry + high fit + overdue follow-up | FOLLOW_UP_NOW |
+| Warm lead | Moderate engagement and valid fit | FOLLOW_UP_SOON |
+| Stale lead | Old, low engagement | NURTURE |
+
+These scenarios should be implemented as seeded/demo data or reproducible test inputs.
+
+## 18. Expected MVP UI
+
+The basic Phase 1 UI should make the business workflow usable and explainable.
+
+- Lead card
+- Score breakdown
+- Agent trace
+- Recommended next action
+- Evidence/audit
+
+Keep the UI functional and clear. Heavy product polish belongs to optional Phase 3.
+
+## 19. MVP Boundaries / Non-Goals
+
+- No automatic pricing or contracting
+- No sensitive demographic scoring
+- No autonomous customer contact
+
+Also:
+
+- no production credentials
+- no hidden external dependencies
+- no unsupported claims of production readiness
+- no future-phase technology added early
+
+## 20. Future Conditional-Routing Opportunity
+
+OVERDUE_SLA → immediate follow-up; HIGH_SCORE → follow-up soon; LOW_SCORE → nurture; MISSING_DATA → request data.
+
+This should be used later in **Phase 2.2 — LangGraph Conditional Routing**.
+
+## 21. Future Controlled LLM Opportunity
+
+Optional summarization of sales notes into structured non-sensitive intent tags or readable explanation.
+
+The LLM is an enhancement layer. It must not replace deterministic authority where deterministic rules already provide the business decision.
+
+## 22. Acceptance Criteria
+
+The case is ready for core internship progression when:
+
+- [ ] The supplied business input can be submitted through the application.
+- [ ] Input is validated and normalized.
+- [ ] 3–5 meaningful agent responsibilities are implemented.
+- [ ] Agents use structured inputs and outputs.
+- [ ] Run-scoped shared workflow context is visible in code and/or UI.
+- [ ] Deterministic rules/scoring are implemented and testable.
+- [ ] A structured recommendation is produced.
+- [ ] Explanation/evidence is available.
+- [ ] Audit information is recorded.
+- [ ] At least the three sample scenarios can be demonstrated.
+- [ ] The case can later map existing agents to LangGraph nodes without redesigning the domain.
+- [ ] The Product Bible remains the domain source of truth through later phases.
+
+---
+
+## AI Execution Reminder
+
+When this Product Bible is given to an AI assistant together with a RealRails GitHub post and generic feeder documents:
+
+1. Treat the **current GitHub post** as the immediate task boundary.
+2. Treat this **Product Bible** as the domain/product source of truth.
+3. Use the **generic RealRails feeder documents** as the engineering method.
+4. Use the latest **Repomix** as the implementation truth.
+5. Use **ABIP only as an architecture-learning reference**.
+6. Do not invent unrelated features, agents, data, or future-phase technologies.
+</file>
+
+<file path="docs/phase2-evidence/gemini-workflow-integration.txt">
+========== WORKFLOW RESULT ==========
+Recommendation: REQUEST_DATA
+Priority score: None
+Summary: Customer requested a product demo, inquired about pricing, and stated plans to make a decision next month.
+Intent tags: ['DEMO_INTEREST', 'FUTURE_DECISION', 'PRICING_INTEREST']
+LLM metadata: {'llm_used': 'True', 'provider': 'gemini', 'model': 'gemini-3.5-flash-lite', 'status': 'success', 'fallback_used': 'False', 'validation_status': 'passed'}
+Graph trace: [{'node': 'initialize_context', 'status': 'started'}, {'node': 'initialize_context', 'status': 'completed'}, {'node': 'lead_intake', 'status': 'started'}, {'node': 'lead_intake', 'status': 'completed'}, {'node': 'recency', 'status': 'started'}, {'node': 'recency', 'status': 'completed'}, {'node': 'engagement', 'status': 'started'}, {'node': 'engagement', 'status': 'completed'}, {'node': 'fit_sla', 'status': 'started'}, {'node': 'fit_sla', 'status': 'completed'}, {'node': 'decision', 'status': 'started'}, {'node': 'decision', 'status': 'completed'}, {'node': 'llm_enhancement', 'status': 'started'}, {'node': 'llm_enhancement', 'status': 'completed'}, {'node': 'route_request_data', 'status': 'started'}, {'node': 'route_request_data', 'status': 'completed'}, {'node': 'finalize', 'status': 'started'}, {'node': 'finalize', 'status': 'completed'}]
+
+========== AUDIT ==========
+Audit found: True
+Audit recommendation: REQUEST_DATA
+Audit LLM metadata: {'llm_used': 'True', 'provider': 'gemini', 'model': 'gemini-3.5-flash-lite', 'status': 'success', 'fallback_used': 'False', 'validation_status': 'passed'}
+
+========== ACCEPTANCE CHECKS ==========
+PASS: Gemini provider
+PASS: Real LLM execution
+PASS: Success status
+PASS: Validation passed
+PASS: No fallback
+PASS: Audit stored
+PASS: Recommendation preserved
+
+RESULT: ALL CHECKS PASSED
+</file>
+
+<file path="docs/phase2-evidence/phase2-3-final-tests.txt">
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /mnt/c/Users/LENOVO/Documents/AA007-Lead-Followup-Intelligence/backend/../.venv-linux/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/c/Users/LENOVO/Documents/AA007-Lead-Followup-Intelligence/backend
+plugins: anyio-4.16.0, langsmith-0.16.0
+collecting ... collected 11 items
+
+tests/test_health.py::test_workflow_audit_record_is_retrievable PASSED   [  9%]
+tests/test_llm_service.py::test_fallback_extracts_supported_intent_tags PASSED [ 18%]
+tests/test_llm_service.py::test_empty_notes_use_unclear_fallback PASSED  [ 27%]
+tests/test_llm_service.py::test_ambiguous_notes_use_unclear_fallback PASSED [ 36%]
+tests/test_llm_service.py::test_domain_specific_notes_extract_multiple_supported_tags PASSED [ 45%]
+tests/test_llm_service.py::test_valid_structured_output_is_accepted PASSED [ 54%]
+tests/test_llm_service.py::test_invalid_intent_tag_is_rejected PASSED    [ 63%]
+tests/test_llm_service.py::test_valid_mocked_provider_response_is_accepted PASSED [ 72%]
+tests/test_llm_service.py::test_malformed_provider_json_uses_deterministic_fallback PASSED [ 81%]
+tests/test_llm_service.py::test_provider_timeout_uses_deterministic_fallback PASSED [ 90%]
+tests/test_llm_service.py::test_provider_http_error_uses_deterministic_fallback PASSED [100%]
+
+============================= 11 passed in 15.99s ==============================
+</file>
+
+<file path="docs/phase23-evidence/PHASE23_EVALUATION.md">
+# AA007 Phase 2.3 - Evaluation Results
+
+Commit: 9b9d7cc
+
+## Evaluation scenarios
+
+| Scenario | Expected behavior | Result |
+|---|---|---|
+| Normal sales-note input | Deterministic fallback extracts supported intent tags | PASS |
+| Ambiguous sales notes | Safe fallback without invented intent | PASS |
+| Invalid structured output | Reject unsupported intent tags | PASS |
+| Malformed provider response | Use deterministic fallback | PASS |
+| Provider timeout | Use deterministic fallback | PASS |
+
+## Additional verification
+
+- Backend test suite: 21 passed
+- Architecture integration: PASS
+- Structured output validation: PASS
+- Git whitespace check: PASS
+- Environment template secret check: PASS
+- Real backend .env tracked by Git: No
+- Live OpenAI API execution: Not tested
+
+## Architecture boundary
+
+The deterministic decision remains authoritative.
+The LLM enhancement is a separate workflow node.
+LLM failure does not replace the deterministic fallback.
+
+## Current limitation
+
+Live provider integration still requires valid credentials,
+a configured model, and an actual provider execution test.
+</file>
+
+<file path="docs/phase3-evidence/four-outcome-verification.json">
+{
+  "phase": "3.1",
+  "test": "four_deterministic_recommendation_outcomes",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "scenario": "REQUEST_DATA",
+      "expected": "REQUEST_DATA",
+      "actual": "REQUEST_DATA",
+      "passed": true,
+      "lead_id": "PHASE31-REQUEST-DATA",
+      "triggered_rules": [
+        "AA007-RULE-01"
+      ],
+      "reasons": [
+        "Contact details are missing."
+      ],
+      "evidence": [
+        "Contact details are missing.",
+        "Lead age: 2 days.",
+        "Days since last contact: 0.",
+        "Recorded engagement events: 0.",
+        "Declared fit: HIGH.",
+        "Follow-up committed: False.",
+        "No follow-up due date is available.",
+        "Recommendation: REQUEST_DATA",
+        "Contact details are missing.",
+        "Rules triggered: AA007-RULE-01"
+      ],
+      "audit_reference": "AUDIT-AA007-04C80C9BD8CE",
+      "llm_metadata": {
+        "llm_used": "False",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "status": "fallback",
+        "fallback_used": "True",
+        "validation_status": "not_applicable"
+      }
+    },
+    {
+      "scenario": "FOLLOW_UP_NOW",
+      "expected": "FOLLOW_UP_NOW",
+      "actual": "FOLLOW_UP_NOW",
+      "passed": true,
+      "lead_id": "PHASE31-FOLLOW-UP-NOW",
+      "triggered_rules": [
+        "AA007-RULE-03"
+      ],
+      "reasons": [
+        "Declared fit is HIGH.",
+        "Lead contact is recent.",
+        "Engagement activity is recorded."
+      ],
+      "evidence": [
+        "Lead ID: PHASE31-FOLLOW-UP-NOW",
+        "Lead stage: NEW",
+        "Lead source: Website",
+        "Lead age: 1 days.",
+        "Days since last contact: 0.",
+        "Recorded engagement events: 1.",
+        "Engagement event: INQUIRY",
+        "Declared fit: HIGH.",
+        "Follow-up committed: False.",
+        "No follow-up due date is available.",
+        "Recommendation: FOLLOW_UP_NOW",
+        "Declared fit is HIGH.",
+        "Lead contact is recent.",
+        "Engagement activity is recorded.",
+        "Rules triggered: AA007-RULE-03"
+      ],
+      "audit_reference": "AUDIT-AA007-5E9ADA6A85F4",
+      "llm_metadata": {
+        "llm_used": "False",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "status": "fallback",
+        "fallback_used": "True",
+        "validation_status": "not_applicable"
+      }
+    },
+    {
+      "scenario": "NURTURE",
+      "expected": "NURTURE",
+      "actual": "NURTURE",
+      "passed": true,
+      "lead_id": "PHASE31-NURTURE",
+      "triggered_rules": [
+        "AA007-RULE-04"
+      ],
+      "reasons": [
+        "Lead contact is stale.",
+        "No engagement events are recorded."
+      ],
+      "evidence": [
+        "Lead ID: PHASE31-NURTURE",
+        "Lead stage: NEW",
+        "Lead source: Event",
+        "Lead age: 30 days.",
+        "Days since last contact: 20.",
+        "Recorded engagement events: 0.",
+        "Declared fit: LOW.",
+        "Follow-up committed: False.",
+        "No follow-up due date is available.",
+        "Recommendation: NURTURE",
+        "Lead contact is stale.",
+        "No engagement events are recorded.",
+        "Rules triggered: AA007-RULE-04"
+      ],
+      "audit_reference": "AUDIT-AA007-1AFB663AB970",
+      "llm_metadata": {
+        "llm_used": "False",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "status": "fallback",
+        "fallback_used": "True",
+        "validation_status": "not_applicable"
+      }
+    },
+    {
+      "scenario": "FOLLOW_UP_SOON",
+      "expected": "FOLLOW_UP_SOON",
+      "actual": "FOLLOW_UP_SOON",
+      "passed": true,
+      "lead_id": "PHASE31-FOLLOW-UP-SOON",
+      "triggered_rules": [
+        "AA007-RULE-05"
+      ],
+      "reasons": [
+        "No immediate-follow-up or nurture rule was triggered."
+      ],
+      "evidence": [
+        "Lead ID: PHASE31-FOLLOW-UP-SOON",
+        "Lead stage: CONTACTED",
+        "Lead source: Referral",
+        "Lead age: 8 days.",
+        "Days since last contact: 7.",
+        "Recorded engagement events: 1.",
+        "Engagement event: EMAIL_REPLY",
+        "Declared fit: MEDIUM.",
+        "Follow-up committed: False.",
+        "No follow-up due date is available.",
+        "Recommendation: FOLLOW_UP_SOON",
+        "No immediate-follow-up or nurture rule was triggered.",
+        "Rules triggered: AA007-RULE-05"
+      ],
+      "audit_reference": "AUDIT-AA007-A48358231169",
+      "llm_metadata": {
+        "llm_used": "False",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "status": "fallback",
+        "fallback_used": "True",
+        "validation_status": "not_applicable"
+      }
+    }
+  ]
+}
+</file>
+
+<file path="docs/PHASE1.3_DOCKER_VALIDATION.md">
+# Phase 1.3 — Dockerize and Validate the Application Locally
+
+## 1. Objective
+
+Containerize the existing AA007 Lead Follow-up Prioritization Intelligence application and validate its end-to-end operation in a local Docker environment.
+
+The existing deterministic business rules and five-agent workflow remain unchanged.
+
+## 2. Application Architecture
+
+| Component | Technology | Port |
+|---|---|---:|
+| Backend | Python, FastAPI, Uvicorn | 8000 |
+| Frontend | React, Vite, TypeScript | 5173 |
+
+Frontend: http://127.0.0.1:5173
+
+Backend: http://127.0.0.1:8000
+
+Health endpoint: http://127.0.0.1:8000/health
+
+API documentation: http://127.0.0.1:8000/docs
+
+## 3. Docker Configuration
+
+The following files were created:
+
+- backend/Dockerfile
+- frontend/Dockerfile
+- compose.yaml
+- .dockerignore
+- frontend/.dockerignore
+
+Docker Compose manages both services. The backend has a health check, and frontend startup depends on backend health.
+
+## 4. Docker Commands
+
+Run from the project root.
+
+Build images:
+
+    docker compose build
+
+Start services:
+
+    docker compose up -d
+
+Check containers:
+
+    docker compose ps
+
+View backend logs:
+
+    docker compose logs --tail 40 backend
+
+View frontend logs:
+
+    docker compose logs --tail 40 frontend
+
+Stop services:
+
+    docker compose down
+
+## 5. Validation Results
+
+### Docker build
+
+Both backend and frontend images built successfully.
+
+### Container startup
+
+Both containers started successfully:
+
+- aa007-backend — Healthy
+- aa007-frontend — Running
+
+### Backend health
+
+The health endpoint returned:
+
+    {
+      "status": "healthy",
+      "service": "AA007 Backend"
+    }
+
+### Lead API
+
+The /leads endpoint returned three demonstration leads:
+
+- AA007-HOT-001
+- AA007-WARM-001
+- AA007-STALE-001
+
+### End-to-end workflow
+
+The HOT lead scenario was executed successfully through the Docker-hosted frontend.
+
+- Lead ID: AA007-HOT-001
+- Recommendation: FOLLOW_UP_NOW
+- Triggered rule: AA007-RULE-02
+- Reason: A committed follow-up is overdue.
+- Workflow errors: 0
+
+### Five-agent execution sequence
+
+1. Lead Intake Agent
+2. Recency Agent
+3. Engagement Agent
+4. Fit & SLA Agent
+5. Lead Priority Decision Agent
+
+The workflow collected 14 evidence entries and returned an audit record successfully.
+
+Audit reference:
+
+    AUDIT-AA007-C9BB872972EC
+
+The audit record confirmed the recommendation, triggered rule, execution sequence, agent statuses, and empty error list.
+
+## 6. Automated Tests
+
+The backend test suite was executed locally:
+
+    .\.venv\Scripts\python.exe -m pytest tests -q
+
+Result:
+
+    13 passed, 1 warning
+
+The warning was a non-blocking Starlette deprecation warning.
+
+The tests directory is not copied into the backend Docker image. Therefore, the tests were run locally, not inside the container.
+
+## 7. Persistence
+
+The application uses demonstration lead data.
+
+The audit store is in memory. Audit records are cleared when the backend process restarts. No persistent database or Docker volume was introduced in this phase.
+
+## 8. Troubleshooting
+
+If the frontend cannot connect to the backend:
+
+    docker compose ps
+
+Check backend logs:
+
+    docker compose logs --tail 40 backend
+
+Use the exact frontend URL:
+
+    http://127.0.0.1:5173
+
+The browser-facing API address is:
+
+    http://127.0.0.1:8000
+
+If the backend is unhealthy, check:
+
+    Invoke-RestMethod "http://127.0.0.1:8000/health"
+
+## 9. Completion Summary
+
+The application was successfully containerized and validated locally.
+
+Validation confirmed:
+
+- Successful backend and frontend image builds.
+- Successful startup of both containers.
+- Healthy backend service.
+- Frontend-to-backend communication.
+- Successful retrieval of demonstration leads.
+- Successful five-agent workflow execution.
+- Correct HOT lead recommendation and decision rule.
+- Successful audit record retrieval.
+- Thirteen backend tests passing locally.
+
+The Docker-hosted application preserved the existing deterministic workflow behavior.
+
+## 10. Evidence
+
+Store Phase 1.3 screenshots in:
+
+    docs/phase1.3-evidence/
+
+Recommended screenshots:
+
+1. Docker containers showing backend healthy and frontend running.
+2. Application dashboard.
+3. HOT lead workflow result.
+4. Five-agent execution trace.
+5. Audit record.
+</file>
+
+<file path="frontend/public/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="46" fill="none" viewBox="0 0 48 46"><path fill="#863bff" d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z" style="fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1"/><mask id="a" width="48" height="46" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z" style="fill:#000;fill-opacity:1"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#ede6ff" rx="5.508" ry="14.704" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -4.47 31.516)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#ede6ff" rx="10.399" ry="29.851" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -39.328 7.883)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#7e14ff" rx="5.508" ry="30.487" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -25.913 -14.639)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -32.644 -3.334)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -34.34 30.47)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#ede6ff" rx="14.072" ry="22.078" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="rotate(93.35 24.506 48.493)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx=".387" cy="8.972" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(39.51 .387 8.972)"/></g><g filter="url(#k)"><ellipse cx="47.523" cy="-6.092" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 47.523 -6.092)"/></g><g filter="url(#l)"><ellipse cx="41.412" cy="6.333" fill="#47bfff" rx="5.971" ry="9.665" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 41.412 6.333)"/></g><g filter="url(#m)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#n)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#o)"><ellipse cx="35.651" cy="29.907" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 35.651 29.907)"/></g><g filter="url(#p)"><ellipse cx="38.418" cy="32.4" fill="#47bfff" rx="5.971" ry="15.297" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 38.418 32.4)"/></g></g><defs><filter id="b" width="60.045" height="41.654" x="-19.77" y="16.149" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-54.613" y="-7.533" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-49.64" y="2.03" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-45.045" y="20.029" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-43.513" y="21.178" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="15.756" y="-17.901" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-27.636" y="-22.853" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="20.116" y="-38.415" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="24.641" y="-11.323" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="8.244" y="-2.416" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="18.713" y="10.588" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="frontend/public/icons.svg">
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="bluesky-icon" viewBox="0 0 16 17">
+    <g clip-path="url(#bluesky-clip)"><path fill="#08060d" d="M7.75 7.735c-.693-1.348-2.58-3.86-4.334-5.097-1.68-1.187-2.32-.981-2.74-.79C.188 2.065.1 2.812.1 3.251s.241 3.602.398 4.13c.52 1.744 2.367 2.333 4.07 2.145-2.495.37-4.71 1.278-1.805 4.512 3.196 3.309 4.38-.71 4.987-2.746.608 2.036 1.307 5.91 4.93 2.746 2.72-2.746.747-4.143-1.747-4.512 1.702.189 3.55-.4 4.07-2.145.156-.528.397-3.691.397-4.13s-.088-1.186-.575-1.406c-.42-.19-1.06-.395-2.741.79-1.755 1.24-3.64 3.752-4.334 5.099"/></g>
+    <defs><clipPath id="bluesky-clip"><path fill="#fff" d="M.1.85h15.3v15.3H.1z"/></clipPath></defs>
+  </symbol>
+  <symbol id="discord-icon" viewBox="0 0 20 19">
+    <path fill="#08060d" d="M16.224 3.768a14.5 14.5 0 0 0-3.67-1.153c-.158.286-.343.67-.47.976a13.5 13.5 0 0 0-4.067 0c-.128-.306-.317-.69-.476-.976A14.4 14.4 0 0 0 3.868 3.77C1.546 7.28.916 10.703 1.231 14.077a14.7 14.7 0 0 0 4.5 2.306q.545-.748.965-1.587a9.5 9.5 0 0 1-1.518-.74q.191-.14.372-.293c2.927 1.369 6.107 1.369 8.999 0q.183.152.372.294-.723.437-1.52.74.418.838.963 1.588a14.6 14.6 0 0 0 4.504-2.308c.37-3.911-.63-7.302-2.644-10.309m-9.13 8.234c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.894 0 1.614.82 1.599 1.82.001 1-.705 1.82-1.6 1.82m5.91 0c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.893 0 1.614.82 1.599 1.82 0 1-.706 1.82-1.6 1.82"/>
+  </symbol>
+  <symbol id="documentation-icon" viewBox="0 0 21 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="m15.5 13.333 1.533 1.322c.645.555.967.833.967 1.178s-.322.623-.967 1.179L15.5 18.333m-3.333-5-1.534 1.322c-.644.555-.966.833-.966 1.178s.322.623.966 1.179l1.534 1.321"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M17.167 10.836v-4.32c0-1.41 0-2.117-.224-2.68-.359-.906-1.118-1.621-2.08-1.96-.599-.21-1.349-.21-2.848-.21-2.623 0-3.935 0-4.983.369-1.684.591-3.013 1.842-3.641 3.428C3 6.449 3 7.684 3 10.154v2.122c0 2.558 0 3.838.706 4.726q.306.383.713.671c.76.536 1.79.64 3.581.66"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M3 10a2.78 2.78 0 0 1 2.778-2.778c.555 0 1.209.097 1.748-.047.48-.129.854-.503.982-.982.145-.54.048-1.194.048-1.749a2.78 2.78 0 0 1 2.777-2.777"/>
+  </symbol>
+  <symbol id="github-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="social-icon" viewBox="0 0 20 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12.5 6.667a4.167 4.167 0 1 0-8.334 0 4.167 4.167 0 0 0 8.334 0"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M2.5 16.667a5.833 5.833 0 0 1 8.75-5.053m3.837.474.513 1.035c.07.144.257.282.414.309l.93.155c.596.1.736.536.307.965l-.723.73a.64.64 0 0 0-.152.531l.207.903c.164.715-.213.991-.84.618l-.872-.52a.63.63 0 0 0-.577 0l-.872.52c-.624.373-1.003.094-.84-.618l.207-.903a.64.64 0 0 0-.152-.532l-.723-.729c-.426-.43-.289-.864.306-.964l.93-.156a.64.64 0 0 0 .412-.31l.513-1.034c.28-.562.735-.562 1.012 0"/>
+  </symbol>
+  <symbol id="x-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M1.893 1.98c.052.072 1.245 1.769 2.653 3.77l2.892 4.114c.183.261.333.48.333.486s-.068.089-.152.183l-.522.593-.765.867-3.597 4.087c-.375.426-.734.834-.798.905a1 1 0 0 0-.118.148c0 .01.236.017.664.017h.663l.729-.83c.4-.457.796-.906.879-.999a692 692 0 0 0 1.794-2.038c.034-.037.301-.34.594-.675l.551-.624.345-.392a7 7 0 0 1 .34-.374c.006 0 .93 1.306 2.052 2.903l2.084 2.965.045.063h2.275c1.87 0 2.273-.003 2.266-.021-.008-.02-1.098-1.572-3.894-5.547-2.013-2.862-2.28-3.246-2.273-3.266.008-.019.282-.332 2.085-2.38l2-2.274 1.567-1.782c.022-.028-.016-.03-.65-.03h-.674l-.3.342a871 871 0 0 1-1.782 2.025c-.067.075-.405.458-.75.852a100 100 0 0 1-.803.91c-.148.172-.299.344-.99 1.127-.304.343-.32.358-.345.327-.015-.019-.904-1.282-1.976-2.808L6.365 1.85H1.8zm1.782.91 8.078 11.294c.772 1.08 1.413 1.973 1.425 1.984.016.017.241.02 1.05.017l1.03-.004-2.694-3.766L7.796 5.75 5.722 2.852l-1.039-.004-1.039-.004z" clip-rule="evenodd"/>
+  </symbol>
+</svg>
+</file>
+
+<file path="frontend/src/assets/react.svg">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--logos" width="35.93" height="32" preserveAspectRatio="xMidYMid meet" viewBox="0 0 256 228"><path fill="#00D8FF" d="M210.483 73.824a171.49 171.49 0 0 0-8.24-2.597c.465-1.9.893-3.777 1.273-5.621c6.238-30.281 2.16-54.676-11.769-62.708c-13.355-7.7-35.196.329-57.254 19.526a171.23 171.23 0 0 0-6.375 5.848a155.866 155.866 0 0 0-4.241-3.917C100.759 3.829 77.587-4.822 63.673 3.233C50.33 10.957 46.379 33.89 51.995 62.588a170.974 170.974 0 0 0 1.892 8.48c-3.28.932-6.445 1.924-9.474 2.98C17.309 83.498 0 98.307 0 113.668c0 15.865 18.582 31.778 46.812 41.427a145.52 145.52 0 0 0 6.921 2.165a167.467 167.467 0 0 0-2.01 9.138c-5.354 28.2-1.173 50.591 12.134 58.266c13.744 7.926 36.812-.22 59.273-19.855a145.567 145.567 0 0 0 5.342-4.923a168.064 168.064 0 0 0 6.92 6.314c21.758 18.722 43.246 26.282 56.54 18.586c13.731-7.949 18.194-32.003 12.4-61.268a145.016 145.016 0 0 0-1.535-6.842c1.62-.48 3.21-.974 4.76-1.488c29.348-9.723 48.443-25.443 48.443-41.52c0-15.417-17.868-30.326-45.517-39.844Zm-6.365 70.984c-1.4.463-2.836.91-4.3 1.345c-3.24-10.257-7.612-21.163-12.963-32.432c5.106-11 9.31-21.767 12.459-31.957c2.619.758 5.16 1.557 7.61 2.4c23.69 8.156 38.14 20.213 38.14 29.504c0 9.896-15.606 22.743-40.946 31.14Zm-10.514 20.834c2.562 12.94 2.927 24.64 1.23 33.787c-1.524 8.219-4.59 13.698-8.382 15.893c-8.067 4.67-25.32-1.4-43.927-17.412a156.726 156.726 0 0 1-6.437-5.87c7.214-7.889 14.423-17.06 21.459-27.246c12.376-1.098 24.068-2.894 34.671-5.345a134.17 134.17 0 0 1 1.386 6.193ZM87.276 214.515c-7.882 2.783-14.16 2.863-17.955.675c-8.075-4.657-11.432-22.636-6.853-46.752a156.923 156.923 0 0 1 1.869-8.499c10.486 2.32 22.093 3.988 34.498 4.994c7.084 9.967 14.501 19.128 21.976 27.15a134.668 134.668 0 0 1-4.877 4.492c-9.933 8.682-19.886 14.842-28.658 17.94ZM50.35 144.747c-12.483-4.267-22.792-9.812-29.858-15.863c-6.35-5.437-9.555-10.836-9.555-15.216c0-9.322 13.897-21.212 37.076-29.293c2.813-.98 5.757-1.905 8.812-2.773c3.204 10.42 7.406 21.315 12.477 32.332c-5.137 11.18-9.399 22.249-12.634 32.792a134.718 134.718 0 0 1-6.318-1.979Zm12.378-84.26c-4.811-24.587-1.616-43.134 6.425-47.789c8.564-4.958 27.502 2.111 47.463 19.835a144.318 144.318 0 0 1 3.841 3.545c-7.438 7.987-14.787 17.08-21.808 26.988c-12.04 1.116-23.565 2.908-34.161 5.309a160.342 160.342 0 0 1-1.76-7.887Zm110.427 27.268a347.8 347.8 0 0 0-7.785-12.803c8.168 1.033 15.994 2.404 23.343 4.08c-2.206 7.072-4.956 14.465-8.193 22.045a381.151 381.151 0 0 0-7.365-13.322Zm-45.032-43.861c5.044 5.465 10.096 11.566 15.065 18.186a322.04 322.04 0 0 0-30.257-.006c4.974-6.559 10.069-12.652 15.192-18.18ZM82.802 87.83a323.167 323.167 0 0 0-7.227 13.238c-3.184-7.553-5.909-14.98-8.134-22.152c7.304-1.634 15.093-2.97 23.209-3.984a321.524 321.524 0 0 0-7.848 12.897Zm8.081 65.352c-8.385-.936-16.291-2.203-23.593-3.793c2.26-7.3 5.045-14.885 8.298-22.6a321.187 321.187 0 0 0 7.257 13.246c2.594 4.48 5.28 8.868 8.038 13.147Zm37.542 31.03c-5.184-5.592-10.354-11.779-15.403-18.433c4.902.192 9.899.29 14.978.29c5.218 0 10.376-.117 15.453-.343c-4.985 6.774-10.018 12.97-15.028 18.486Zm52.198-57.817c3.422 7.8 6.306 15.345 8.596 22.52c-7.422 1.694-15.436 3.058-23.88 4.071a382.417 382.417 0 0 0 7.859-13.026a347.403 347.403 0 0 0 7.425-13.565Zm-16.898 8.101a358.557 358.557 0 0 1-12.281 19.815a329.4 329.4 0 0 1-23.444.823c-7.967 0-15.716-.248-23.178-.732a310.202 310.202 0 0 1-12.513-19.846h.001a307.41 307.41 0 0 1-10.923-20.627a310.278 310.278 0 0 1 10.89-20.637l-.001.001a307.318 307.318 0 0 1 12.413-19.761c7.613-.576 15.42-.876 23.31-.876H128c7.926 0 15.743.303 23.354.883a329.357 329.357 0 0 1 12.335 19.695a358.489 358.489 0 0 1 11.036 20.54a329.472 329.472 0 0 1-11 20.722Zm22.56-122.124c8.572 4.944 11.906 24.881 6.52 51.026c-.344 1.668-.73 3.367-1.15 5.09c-10.622-2.452-22.155-4.275-34.23-5.408c-7.034-10.017-14.323-19.124-21.64-27.008a160.789 160.789 0 0 1 5.888-5.4c18.9-16.447 36.564-22.941 44.612-18.3ZM128 90.808c12.625 0 22.86 10.235 22.86 22.86s-10.235 22.86-22.86 22.86s-22.86-10.235-22.86-22.86s10.235-22.86 22.86-22.86Z"></path></svg>
+</file>
+
+<file path="frontend/src/assets/vite.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="47" fill="none" aria-labelledby="vite-logo-title" viewBox="0 0 77 47"><title id="vite-logo-title">Vite</title><style>.parenthesis{fill:#000}@media (prefers-color-scheme:dark){.parenthesis{fill:#fff}}</style><path fill="#9135ff" d="M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z"/><mask id="a" width="48" height="47" x="14" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M40.047 45.71c-.663.843-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.389c-.92 0-1.457-1.04-.92-1.788l7.479-10.472c1.07-1.497 0-3.578-1.842-3.578H15.34c-.92 0-1.456-1.04-.92-1.788l9.696-13.575c.213-.297.556-.474.92-.474H53.93c.92 0 1.456 1.04.92 1.788L47.37 13.03c-1.07 1.498 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.088.89 1.831L40.049 45.712z"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#eee6ff" rx="5.508" ry="14.704" transform="rotate(269.814 20.96 11.29)scale(-1 1)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#eee6ff" rx="10.399" ry="29.851" transform="rotate(89.814 -16.902 -8.275)scale(1 -1)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#8900ff" rx="5.508" ry="30.487" transform="rotate(89.814 -19.197 -7.127)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.928 4.177)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.738 5.52)scale(1 -1)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#eee6ff" rx="14.072" ry="22.078" transform="rotate(93.35 31.245 55.578)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx="14.592" cy="9.743" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(39.51 14.592 9.743)"/></g><g filter="url(#k)"><ellipse cx="61.728" cy="-5.321" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 61.728 -5.32)"/></g><g filter="url(#l)"><ellipse cx="55.618" cy="7.104" fill="#00c2ff" rx="5.971" ry="9.665" transform="rotate(37.892 55.618 7.104)"/></g><g filter="url(#m)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#n)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#o)"><ellipse cx="49.857" cy="30.678" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 49.857 30.678)"/></g><g filter="url(#p)"><ellipse cx="52.623" cy="33.171" fill="#00c2ff" rx="5.971" ry="15.297" transform="rotate(37.892 52.623 33.17)"/></g></g><path d="M6.919 0c-9.198 13.166-9.252 33.575 0 46.789h6.215c-9.25-13.214-9.196-33.623 0-46.789zm62.424 0h-6.215c9.198 13.166 9.252 33.575 0 46.789h6.215c9.25-13.214 9.196-33.623 0-46.789" class="parenthesis"/><defs><filter id="b" width="60.045" height="41.654" x="-5.564" y="16.92" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-40.407" y="-6.762" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-35.435" y="2.801" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-30.84" y="20.8" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-29.307" y="21.949" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="29.961" y="-17.13" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-13.43" y="-22.082" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="34.321" y="-37.644" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="38.847" y="-10.552" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="22.45" y="-1.645" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="32.919" y="11.36" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="frontend/src/index.css">
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #26364d;
+  background: #f4f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f4f7fb;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid #8bb4e5;
+  outline-offset: 3px;
+}
+
+#root {
+  min-height: 100vh;
+}
+</file>
+
+<file path="frontend/src/main.tsx">
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+</file>
+
+<file path="frontend/.dockerignore">
+node_modules
+dist
+.git
+.env
+</file>
+
+<file path="frontend/.env.example">
+VITE_API_BASE_URL=http://127.0.0.1:8000
+</file>
+
+<file path="frontend/.gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
+
+<file path="frontend/.oxlintrc.json">
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
+</file>
+
+<file path="frontend/Dockerfile">
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+</file>
+
+<file path="frontend/index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="frontend/package.json">
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "oxlint": "^1.90.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6"
+  }
+}
+</file>
+
+<file path="frontend/README.md">
+# React + TypeScript + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the Oxlint configuration
+
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
+```
+
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+</file>
+
+<file path="frontend/tsconfig.app.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+</file>
+
+<file path="frontend/tsconfig.json">
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+</file>
+
+<file path="frontend/tsconfig.node.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
+}
+</file>
+
+<file path="frontend/vite.config.ts">
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+</file>
+
+<file path=".dockerignore">
+.git
+.gitignore
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+**/.pytest_cache
+**/dist
+.env
+</file>
+
+<file path="backend/app/models/schemas.py">
+from datetime import date, datetime
+from enum import Enum
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class LeadStage(str, Enum):
+    NEW = "NEW"
+    CONTACTED = "CONTACTED"
+    QUALIFIED = "QUALIFIED"
+    PROPOSAL = "PROPOSAL"
+    NEGOTIATION = "NEGOTIATION"
+    WON = "WON"
+    LOST = "LOST"
+
+
+class ContactDetails(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+
+
+class EngagementEvent(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    event_type: str = Field(min_length=1)
+    occurred_at: date
+    description: str | None = None
+
+
+class PendingFollowUp(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    committed: bool = False
+    due_at: datetime | None = None
+    description: str | None = None
+
+
+class LeadRecord(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    lead_id: str = Field(min_length=1)
+    contact: ContactDetails | None = None
+    source: str | None = None
+    age_days: int = Field(ge=0)
+    last_contact_date: date | None = None
+    engagement_events: list[EngagementEvent] = Field(default_factory=list)
+    declared_need: str | None = None
+    sales_notes: str | None = Field(default=None, max_length=4000)
+    declared_fit: str | None = None
+    stage: LeadStage | None = None
+    pending_follow_up: PendingFollowUp = Field(default_factory=PendingFollowUp)
+
+
+class WorkflowRequest(BaseModel):
+    lead: LeadRecord
+
+
+class AgentResult(BaseModel):
+    agent_name: str
+    status: str
+    summary: str
+    evidence: list[str] = Field(default_factory=list)
+    score: float | None = None
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class WorkflowResponse(BaseModel):
+    workflow_id: str
+    lead_id: str
+    recommendation: str
+    priority_score: float | None = None
+    reasons: list[str] = Field(default_factory=list)
+    triggered_rules: list[str] = Field(default_factory=list)
+    agent_outputs: list[AgentResult] = Field(default_factory=list)
+    evidence: list[str] = Field(default_factory=list)
+    audit_reference: str
+    errors: list[str] = Field(default_factory=list)
+    llm_summary: str | None = None
+    llm_intent_tags: list[str] = Field(default_factory=list)
+    llm_metadata: dict[str, str] = Field(default_factory=dict)
+</file>
+
+<file path="backend/app/services/llm_service.py">
+import json
+import os
+from typing import Any
+
+import httpx
+
+
+class LLMService:
+    """Optional sales-note summarization adapter with provider support."""
+
+    ALLOWED_TAGS = {
+        "DEMO_INTEREST",
+        "PRICING_INTEREST",
+        "FUTURE_DECISION",
+        "PRODUCT_INTEREST",
+        "UNCLEAR",
+    }
+
+    MAX_NOTES_LENGTH = 4000
+    MAX_SUMMARY_LENGTH = 500
+
+    def __init__(self):
+        self.provider = os.getenv("LLM_PROVIDER", "openai").strip().lower()
+        self.model = os.getenv("LLM_MODEL", "").strip()
+        self.api_key = os.getenv("LLM_API_KEY", "").strip()
+        self.timeout = float(os.getenv("LLM_TIMEOUT", "10"))
+
+    def fallback(self, notes: str) -> dict[str, Any]:
+        text = notes.lower()
+        tags = []
+
+        if "demo" in text:
+            tags.append("DEMO_INTEREST")
+        if any(word in text for word in ("price", "pricing", "cost")):
+            tags.append("PRICING_INTEREST")
+        if any(word in text for word in ("later", "next month", "next quarter")):
+            tags.append("FUTURE_DECISION")
+        if any(word in text for word in ("product", "feature")):
+            tags.append("PRODUCT_INTEREST")
+
+        if not tags:
+            tags.append("UNCLEAR")
+
+        return {
+            "summary": "Sales-note summary generated using deterministic fallback.",
+            "intent_tags": tags,
+            "llm_used": False,
+            "provider": self.provider,
+            "model": self.model or "not_configured",
+            "status": "fallback",
+            "fallback_used": True,
+            "validation_status": "not_applicable",
+        }
+
+    def build_prompt(self, notes: str) -> list[dict[str, str]]:
+        return [
+            {
+                "role": "system",
+                "content": (
+                    "Summarize the supplied sales notes. Extract only "
+                    "non-sensitive intent. Do not infer facts or invent "
+                    "details. Return JSON only with exactly two fields: "
+                    "summary (string, maximum 500 characters) and "
+                    "intent_tags (array of allowed strings). "
+                    f"Allowed tags: {', '.join(sorted(self.ALLOWED_TAGS))}. "
+                    "Use UNCLEAR when no supported intent is present."
+                ),
+            },
+            {"role": "user", "content": notes},
+        ]
+
+    def validate_output(self, data: Any) -> dict[str, Any]:
+        if not isinstance(data, dict):
+            raise ValueError("LLM response must be a JSON object.")
+
+        if set(data) != {"summary", "intent_tags"}:
+            raise ValueError("Unexpected LLM response fields.")
+
+        summary = data["summary"]
+        tags = data["intent_tags"]
+
+        if not isinstance(summary, str) or not summary.strip():
+            raise ValueError("Summary must be a non-empty string.")
+
+        if len(summary) > self.MAX_SUMMARY_LENGTH:
+            raise ValueError("Summary exceeds the permitted length.")
+
+        if (
+            not isinstance(tags, list)
+            or not tags
+            or len(tags) > len(self.ALLOWED_TAGS)
+            or any(
+                not isinstance(tag, str) or tag not in self.ALLOWED_TAGS
+                for tag in tags
+            )
+        ):
+            raise ValueError("Invalid intent tags.")
+
+        return {
+            "summary": summary.strip(),
+            "intent_tags": sorted(set(tags)),
+        }
+
+    def _call_openai(self, notes: str) -> Any:
+        with httpx.Client(timeout=self.timeout) as client:
+            response = client.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": self.model,
+                    "messages": self.build_prompt(notes),
+                    "response_format": {"type": "json_object"},
+                    "temperature": 0,
+                },
+            )
+            response.raise_for_status()
+
+        content = response.json()["choices"][0]["message"]["content"]
+        return json.loads(content)
+
+    def _call_gemini(self, notes: str) -> Any:
+        prompt = self.build_prompt(notes)
+
+        system_instruction = prompt[0]["content"]
+        user_content = prompt[1]["content"]
+
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.model}:generateContent"
+        )
+
+        with httpx.Client(timeout=self.timeout) as client:
+            response = client.post(
+                url,
+                headers={
+                    "x-goog-api-key": self.api_key,
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "systemInstruction": {
+                        "parts": [{"text": system_instruction}]
+                    },
+                    "contents": [
+                        {
+                            "role": "user",
+                            "parts": [{"text": user_content}],
+                        }
+                    ],
+                    "generationConfig": {
+                        "temperature": 0,
+                        "responseMimeType": "application/json",
+                    },
+                },
+            )
+            response.raise_for_status()
+
+        content = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        return json.loads(content)
+
+    def invoke(self, notes: str) -> dict[str, Any]:
+        if not notes or not notes.strip():
+            return self.fallback("")
+
+        notes = notes.strip()[:self.MAX_NOTES_LENGTH]
+
+        if not self.api_key or not self.model:
+            return self.fallback(notes)
+
+        try:
+            if self.provider == "openai":
+                raw_output = self._call_openai(notes)
+            elif self.provider == "gemini":
+                raw_output = self._call_gemini(notes)
+            else:
+                return self.fallback(notes)
+
+            validated = self.validate_output(raw_output)
+
+            return {
+                **validated,
+                "llm_used": True,
+                "provider": self.provider,
+                "model": self.model,
+                "status": "success",
+                "fallback_used": False,
+                "validation_status": "passed",
+            }
+
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+            return self.fallback(notes)
+
+
+llm_service = LLMService()
+</file>
+
+<file path="backend/tests/test_llm_service.py">
+import json
+from unittest.mock import patch
+
+import httpx
+import pytest
+
+from app.services.llm_service import LLMService
+
+
+def configured_service():
+    service = LLMService()
+    service.api_key = "test-key"
+    service.model = "test-model"
+    service.provider = "openai"
+    return service
+
+
+def mocked_provider_response(content):
+    response = type("MockResponse", (), {})()
+    response.raise_for_status = lambda: None
+    response.json = lambda: {
+        "choices": [
+            {
+                "message": {
+                    "content": content
+                }
+            }
+        ]
+    }
+
+    return response
+
+
+def test_fallback_extracts_supported_intent_tags():
+    service = LLMService()
+    service.api_key = ""
+    service.model = ""
+
+    result = service.invoke(
+        "Customer wants a product demo and pricing next month."
+    )
+
+    assert result["fallback_used"] is True
+    assert result["llm_used"] is False
+    assert "DEMO_INTEREST" in result["intent_tags"]
+    assert "PRICING_INTEREST" in result["intent_tags"]
+    assert "FUTURE_DECISION" in result["intent_tags"]
+
+
+def test_empty_notes_use_unclear_fallback():
+    service = LLMService()
+
+    result = service.invoke("")
+
+    assert result["fallback_used"] is True
+    assert result["intent_tags"] == ["UNCLEAR"]
+
+
+def test_ambiguous_notes_use_unclear_fallback():
+    service = LLMService()
+    service.api_key = ""
+    service.model = ""
+
+    result = service.invoke(
+        "We had a brief conversation. No clear requirement was recorded."
+    )
+
+    assert result["fallback_used"] is True
+    assert result["intent_tags"] == ["UNCLEAR"]
+
+
+def test_domain_specific_notes_extract_multiple_supported_tags():
+    service = LLMService()
+    service.api_key = ""
+    service.model = ""
+
+    result = service.invoke(
+        "Customer asked about product features, pricing, "
+        "and a demo before deciding next quarter."
+    )
+
+    assert result["fallback_used"] is True
+    assert "PRODUCT_INTEREST" in result["intent_tags"]
+    assert "PRICING_INTEREST" in result["intent_tags"]
+    assert "DEMO_INTEREST" in result["intent_tags"]
+    assert "FUTURE_DECISION" in result["intent_tags"]
+
+
+def test_valid_structured_output_is_accepted():
+    service = LLMService()
+
+    result = service.validate_output({
+        "summary": "Customer is interested in a product demo.",
+        "intent_tags": ["DEMO_INTEREST"],
+    })
+
+    assert result["summary"] == "Customer is interested in a product demo."
+    assert result["intent_tags"] == ["DEMO_INTEREST"]
+
+
+def test_invalid_intent_tag_is_rejected():
+    service = LLMService()
+
+    with pytest.raises(ValueError):
+        service.validate_output({
+            "summary": "Unsupported intent.",
+            "intent_tags": ["UNSUPPORTED_TAG"],
+        })
+
+
+def test_valid_mocked_provider_response_is_accepted():
+    service = configured_service()
+
+    content = json.dumps({
+        "summary": "Customer requested a product demonstration.",
+        "intent_tags": ["DEMO_INTEREST"],
+    })
+
+    with patch("app.services.llm_service.httpx.Client") as mock_client:
+        mock_client.return_value.__enter__.return_value.post.return_value = (
+            mocked_provider_response(content)
+        )
+
+        result = service.invoke("Customer wants a product demo.")
+
+    assert result["llm_used"] is True
+    assert result["fallback_used"] is False
+    assert result["status"] == "success"
+    assert result["validation_status"] == "passed"
+    assert result["intent_tags"] == ["DEMO_INTEREST"]
+
+
+def test_malformed_provider_json_uses_deterministic_fallback():
+    service = configured_service()
+
+    with patch("app.services.llm_service.httpx.Client") as mock_client:
+        mock_client.return_value.__enter__.return_value.post.return_value = (
+            mocked_provider_response("{invalid-json")
+        )
+
+        result = service.invoke("Customer wants a product demo.")
+
+    assert result["fallback_used"] is True
+    assert result["llm_used"] is False
+    assert result["status"] == "fallback"
+    assert "DEMO_INTEREST" in result["intent_tags"]
+
+
+def test_provider_timeout_uses_deterministic_fallback():
+    service = configured_service()
+
+    with patch("app.services.llm_service.httpx.Client") as mock_client:
+        mock_client.return_value.__enter__.return_value.post.side_effect = (
+            httpx.TimeoutException("Simulated timeout")
+        )
+
+        result = service.invoke("Customer wants a product demo.")
+
+    assert result["fallback_used"] is True
+    assert result["llm_used"] is False
+    assert "DEMO_INTEREST" in result["intent_tags"]
+
+
+def test_provider_http_error_uses_deterministic_fallback():
+    service = configured_service()
+
+    request = httpx.Request(
+        "POST",
+        "https://api.openai.com/v1/chat/completions",
+    )
+    response = httpx.Response(
+        503,
+        request=request,
+    )
+    provider_error = httpx.HTTPStatusError(
+        "Simulated provider error",
+        request=request,
+        response=response,
+    )
+
+    mock_response = mocked_provider_response("{}")
+    mock_response.raise_for_status = lambda: (_ for _ in ()).throw(
+        provider_error
+    )
+
+    with patch("app.services.llm_service.httpx.Client") as mock_client:
+        mock_client.return_value.__enter__.return_value.post.return_value = (
+            mock_response
+        )
+
+        result = service.invoke("Customer wants a product demo.")
+
+    assert result["fallback_used"] is True
+    assert result["llm_used"] is False
+    assert result["status"] == "fallback"
+    assert "DEMO_INTEREST" in result["intent_tags"]
+</file>
+
+<file path="backend/Dockerfile">
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+
+EXPOSE 10000
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
+</file>
+
+<file path="backend/requirements.txt">
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.10.23
+click==8.5.1
+colorama==0.4.6
+fastapi==0.162.3
+h11==0.16.0
+httpcore==1.0.9
+httptools==0.9.0
+httpx==0.28.1
+idna==3.20
+iniconfig==2.3.1
+opentelemetry-api==1.45.2
+packaging==26.3
+pluggy==1.7.0
+pydantic==2.14.3
+pydantic_core==2.50.4
+Pygments==2.21.0
+pytest==9.2.0
+python-dotenv==1.2.4
+PyYAML==6.0.3
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+langgraph==1.2.22
+uvicorn==0.54.0
+watchfiles==1.3.0
+websockets==17.4
+</file>
+
+<file path="docs/phase2-evidence/llm-service-tests.txt">
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\LENOVO\Documents\AA007-Lead-Followup-Intelligence\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\LENOVO\Documents\AA007-Lead-Followup-Intelligence\backend
+collecting ... collected 10 items
+
+tests/test_llm_service.py::test_fallback_extracts_supported_intent_tags PASSED [ 10%]
+tests/test_llm_service.py::test_empty_notes_use_unclear_fallback PASSED  [ 20%]
+tests/test_llm_service.py::test_ambiguous_notes_use_unclear_fallback PASSED [ 30%]
+tests/test_llm_service.py::test_domain_specific_notes_extract_multiple_supported_tags PASSED [ 40%]
+tests/test_llm_service.py::test_valid_structured_output_is_accepted PASSED [ 50%]
+tests/test_llm_service.py::test_invalid_intent_tag_is_rejected PASSED    [ 60%]
+tests/test_llm_service.py::test_valid_mocked_provider_response_is_accepted PASSED [ 70%]
+tests/test_llm_service.py::test_malformed_provider_json_uses_deterministic_fallback PASSED [ 80%]
+tests/test_llm_service.py::test_provider_timeout_uses_deterministic_fallback PASSED [ 90%]
+tests/test_llm_service.py::test_provider_http_error_uses_deterministic_fallback PASSED [100%]
+
+============================= 10 passed in 0.13s ==============================
+</file>
+
+<file path="docs/phase2-evidence/openai-429-fallback-note.md">
+# OpenAI HTTP 429 Failure and Deterministic Fallback
+
+**Project:** AA007 - Lead Follow-up Prioritization Intelligence
+**Phase:** 2.3 - Controlled LLM Enhancement
+**Record type:** Retrospective incident note
+**Documentation date:** 2026-11-22
+
+## 1. Observed provider failure
+
+During development and testing, the configured OpenAI provider returned:
+
+- HTTP status: 429
+- Error type: insufficient_quota
+- Reported reason: API credit balance exhausted
+
+The original failure was observed during the project work. The raw provider response was not retained as a separate committed terminal log; this document is a retrospective record, not a reproduction of that log.
+
+## 2. Deterministic fallback behavior
+
+The application retained its deterministic fallback path when the provider could not complete the LLM request.
+
+The existing backend tests verify fallback behavior for:
+- Provider HTTP errors
+- Provider timeouts
+- Malformed provider responses
+
+The tests verify that fallback is used, LLM usage is false, fallback status is reported, and supported deterministic intent tags can still be returned.
+
+These tests establish generic provider-failure handling; they are not a replay of the original OpenAI 429 response.
+
+## 3. Alternative provider integration
+
+Following the OpenAI quota limitation, Gemini was integrated through the existing LLMService provider adapter.
+
+The successful Gemini workflow evidence is recorded separately in:
+
+- gemini-workflow-integration.txt
+- llm-service-tests.txt
+- phase2-3-final-tests.txt
+
+The successful integration recorded:
+- Provider: gemini
+- Model: gemini-3.5-flash-lite
+- LLM used: true
+- Status: success
+- Validation: passed
+- Fallback used: false
+
+The deterministic recommendation and LangGraph workflow routing remained authoritative.
+
+## 4. Architecture boundary
+
+The LLM is restricted to sales-note summarization and approved intent-tag extraction.
+
+It does not calculate lead priority, change deterministic recommendations, override business rules, or control LangGraph routing.
+
+Provider failures continue to use the deterministic fallback.
+
+## 5. Evidence distinction
+
+This note documents the observed OpenAI quota limitation and the subsequent engineering response. It does not claim to be the original API response capture.
+
+The original provider-failure behavior and the later successful Gemini execution are supported by their respective implementation and test evidence.
+</file>
+
+<file path=".gitignore">
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Node and frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+
+# Linux virtual environment
+.venv-linux/
+</file>
+
+<file path="compose.yaml">
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aa007-backend
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aa007-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://127.0.0.1:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+</file>
+
+<file path="backend/app/services/audit_service.py">
+from copy import deepcopy
+from datetime import datetime, timezone
+from threading import RLock
+from typing import Any
+
+from app.models.schemas import AgentResult
+
+
+class AuditService:
+    """Store and retrieve workflow audit records in memory."""
+
+    def __init__(self):
+        self._records: dict[str, dict[str, Any]] = {}
+        self._lock = RLock()
+
+    def record_workflow(
+        self,
+        workflow_id: str,
+        lead_id: str,
+        agent_outputs: list[AgentResult],
+        triggered_rules: list[str],
+        recommendation: str,
+        errors: list[str],
+        graph_execution_trace: list[dict[str, str]] | None = None,
+        llm_metadata: dict[str, str] | None = None,
+    ) -> str:
+        """Save a completed workflow and return its audit reference."""
+
+        audit_reference = f"AUDIT-{workflow_id}"
+
+        record = {
+            "audit_reference": audit_reference,
+            "workflow_id": workflow_id,
+            "lead_id": lead_id,
+            "execution_timestamp": datetime.now(timezone.utc).isoformat(),
+            "agent_execution_sequence": [
+                agent.agent_name for agent in agent_outputs
+            ],
+            "agent_outputs": [
+                agent.model_dump(mode="json")
+                for agent in agent_outputs
+            ],
+            "triggered_rules": list(triggered_rules),
+            "final_recommendation": recommendation,
+            "errors": list(errors),
+            "graph_execution_trace": deepcopy(graph_execution_trace or []),
+            "llm_metadata": dict(llm_metadata or {}),
+        }
+
+        with self._lock:
+            self._records[audit_reference] = record
+
+        return audit_reference
+
+    def get_audit_record(
+        self,
+        audit_reference: str,
+    ) -> dict[str, Any] | None:
+        """Retrieve a stored audit record by its reference."""
+
+        with self._lock:
+            record = self._records.get(audit_reference)
+
+            if record is None:
+                return None
+
+            return deepcopy(record)
+
+
+audit_service = AuditService()
+</file>
+
+<file path="backend/app/services/lead_workflow_graph.py">
+from operator import add
+from typing import Annotated, Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from app.agents.lead_intake_agent import LeadIntakeAgent
+from app.agents.recency_agent import RecencyAgent
+from app.agents.engagement_agent import EngagementAgent
+from app.agents.fit_sla_agent import FitSlaAgent
+from app.agents.decision_agent import LeadPriorityDecisionAgent
+
+from app.models.schemas import LeadRecord, WorkflowResponse
+from app.services.context_builder import ContextBuilder
+from app.services.workflow_context import WorkflowContext
+from app.services.audit_service import audit_service
+from app.services.llm_service import llm_service
+
+
+class LeadWorkflowState(TypedDict):
+    """Shared state passed between AA007 LangGraph nodes."""
+    lead: LeadRecord
+    context: WorkflowContext | None
+    graph_trace: Annotated[list[dict[str, str]], add]
+    response: WorkflowResponse | None
+    llm_result: dict[str, Any] | None
+
+
+class LeadWorkflowGraph:
+    """Deterministic LangGraph orchestration with conditional routing."""
+
+    ROUTE_NODES = {
+        "FOLLOW_UP_NOW": "route_follow_up_now",
+        "FOLLOW_UP_SOON": "route_follow_up_soon",
+        "NURTURE": "route_nurture",
+        "REQUEST_DATA": "route_request_data",
+    }
+
+    def __init__(self):
+        self.lead_intake_agent = LeadIntakeAgent()
+        self.recency_agent = RecencyAgent()
+        self.engagement_agent = EngagementAgent()
+        self.fit_sla_agent = FitSlaAgent()
+        self.decision_agent = LeadPriorityDecisionAgent()
+
+        builder = StateGraph(LeadWorkflowState)
+
+        builder.add_node("initialize_context", self.initialize_context)
+        builder.add_node("lead_intake", self.lead_intake)
+        builder.add_node("recency", self.recency)
+        builder.add_node("engagement", self.engagement)
+        builder.add_node("fit_sla", self.fit_sla)
+        builder.add_node("decision", self.decision)
+        builder.add_node("llm_enhancement", self.llm_enhancement)
+
+        builder.add_node("route_follow_up_now", self.route_follow_up_now)
+        builder.add_node("route_follow_up_soon", self.route_follow_up_soon)
+        builder.add_node("route_nurture", self.route_nurture)
+        builder.add_node("route_request_data", self.route_request_data)
+
+        builder.add_node("finalize", self.finalize)
+
+        builder.add_edge(START, "initialize_context")
+        builder.add_edge("initialize_context", "lead_intake")
+        builder.add_edge("lead_intake", "recency")
+        builder.add_edge("recency", "engagement")
+        builder.add_edge("engagement", "fit_sla")
+        builder.add_edge("fit_sla", "decision")
+
+        builder.add_edge("decision", "llm_enhancement")
+
+        builder.add_conditional_edges(
+            "llm_enhancement",
+            self.route_decision,
+            self.ROUTE_NODES,
+        )
+
+        for route_node in self.ROUTE_NODES.values():
+            builder.add_edge(route_node, "finalize")
+
+        builder.add_edge("finalize", END)
+
+        self.graph = builder.compile()
+
+    @staticmethod
+    def _trace(node: str, status: str) -> dict[str, str]:
+        return {"node": node, "status": status}
+
+    def initialize_context(self, state: LeadWorkflowState) -> dict:
+        context = ContextBuilder.build(state["lead"])
+        return {
+            "context": context,
+            "graph_trace": [
+                self._trace("initialize_context", "started"),
+                self._trace("initialize_context", "completed"),
+            ],
+        }
+
+    def _run_agent(self, state, node_name: str, agent) -> dict:
+        context = state["context"]
+        if context is None:
+            raise RuntimeError("Workflow context was not initialized.")
+
+        agent.run(context)
+
+        return {
+            "context": context,
+            "graph_trace": [
+                self._trace(node_name, "started"),
+                self._trace(node_name, "completed"),
+            ],
+        }
+
+    def lead_intake(self, state: LeadWorkflowState) -> dict:
+        return self._run_agent(state, "lead_intake", self.lead_intake_agent)
+
+    def recency(self, state: LeadWorkflowState) -> dict:
+        return self._run_agent(state, "recency", self.recency_agent)
+
+    def engagement(self, state: LeadWorkflowState) -> dict:
+        return self._run_agent(state, "engagement", self.engagement_agent)
+
+    def fit_sla(self, state: LeadWorkflowState) -> dict:
+        return self._run_agent(state, "fit_sla", self.fit_sla_agent)
+
+    def decision(self, state: LeadWorkflowState) -> dict:
+        return self._run_agent(state, "decision", self.decision_agent)
+
+    def llm_enhancement(self, state: LeadWorkflowState) -> dict:
+        """Add optional sales-note intent enhancement without changing decisions."""
+        context = state["context"]
+        if context is None:
+            raise RuntimeError("Workflow context was not initialized.")
+
+        result = llm_service.invoke(context.lead.sales_notes or "")
+        return {
+            "llm_result": result,
+            "graph_trace": [
+                self._trace("llm_enhancement", "started"),
+                self._trace("llm_enhancement", "completed"),
+            ],
+        }
+
+    @staticmethod
+    def route_decision(state: LeadWorkflowState) -> str:
+        """Route using the deterministic decision-agent recommendation."""
+        context = state["context"]
+
+        if context is None or not context.agent_results:
+            return "REQUEST_DATA"
+
+        decision = context.agent_results[-1]
+        recommendation = decision.details.get("recommendation")
+
+        if recommendation not in LeadWorkflowGraph.ROUTE_NODES:
+            return "REQUEST_DATA"
+
+        return recommendation
+
+    def _record_route(self, node_name: str) -> dict:
+        return {
+            "graph_trace": [
+                self._trace(node_name, "started"),
+                self._trace(node_name, "completed"),
+            ],
+        }
+
+    def route_follow_up_now(self, state: LeadWorkflowState) -> dict:
+        return self._record_route("route_follow_up_now")
+
+    def route_follow_up_soon(self, state: LeadWorkflowState) -> dict:
+        return self._record_route("route_follow_up_soon")
+
+    def route_nurture(self, state: LeadWorkflowState) -> dict:
+        return self._record_route("route_nurture")
+
+    def route_request_data(self, state: LeadWorkflowState) -> dict:
+        return self._record_route("route_request_data")
+
+    def finalize(self, state: LeadWorkflowState) -> dict:
+        context = state["context"]
+        if context is None:
+            raise RuntimeError("Workflow context was not initialized.")
+
+        decision = context.agent_results[-1]
+        details = decision.details
+
+        recommendation = details.get("recommendation") or "REQUEST_DATA"
+        reasons = details.get("reasons", [])
+        triggered_rules = details.get("triggered_rules", [])
+
+        final_trace = [
+            self._trace("finalize", "started"),
+            self._trace("finalize", "completed"),
+        ]
+
+        complete_trace = state["graph_trace"] + final_trace
+        llm_result = state.get("llm_result") or {}
+        llm_metadata = {
+            key: str(llm_result.get(key, ""))
+            for key in (
+                "llm_used", "provider", "model", "status",
+                "fallback_used", "validation_status"
+            )
+        }
+
+        audit_reference = audit_service.record_workflow(
+            workflow_id=context.workflow_id,
+            lead_id=context.lead.lead_id,
+            agent_outputs=context.agent_results,
+            triggered_rules=triggered_rules,
+            recommendation=recommendation,
+            errors=context.errors,
+            graph_execution_trace=complete_trace,
+            llm_metadata=llm_metadata,
+        )
+
+        response = WorkflowResponse(
+            workflow_id=context.workflow_id,
+            lead_id=context.lead.lead_id,
+            recommendation=recommendation,
+            priority_score=decision.score,
+            reasons=reasons,
+            triggered_rules=triggered_rules,
+            agent_outputs=context.agent_results,
+            evidence=context.evidence,
+            audit_reference=audit_reference,
+            errors=context.errors,
+            llm_summary=llm_result.get("summary"),
+            llm_intent_tags=llm_result.get("intent_tags", []),
+            llm_metadata=llm_metadata,
+        )
+
+        return {
+            "response": response,
+            "graph_trace": final_trace,
+        }
+
+    def run(self, lead: LeadRecord) -> dict:
+        initial_state: LeadWorkflowState = {
+            "lead": lead,
+            "context": None,
+            "graph_trace": [],
+            "response": None,
+            "llm_result": None,
+        }
+        return self.graph.invoke(initial_state)
+
+
+lead_workflow_graph = LeadWorkflowGraph()
+</file>
+
+<file path="backend/app/services/workflow_service.py">
+from app.models.schemas import WorkflowRequest, WorkflowResponse
+from app.services.lead_workflow_graph import LeadWorkflowGraph
+
+
+class LeadWorkflowService:
+    """Execute the AA007 workflow through a linear LangGraph."""
+
+    def __init__(self):
+        self.workflow_graph = LeadWorkflowGraph()
+
+    def run(self, request: WorkflowRequest) -> WorkflowResponse:
+        result = self.workflow_graph.run(request.lead)
+        response = result.get("response")
+
+        if response is None:
+            raise RuntimeError(
+                "LangGraph workflow completed without a response."
+            )
+
+        return response
+</file>
+
+<file path="frontend/src/api.ts">
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
+export interface HealthResponse {
+  status: string;
+  service: string;
+}
+
+export interface ContactDetails {
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
+export interface EngagementEvent {
+  event_type: string;
+  occurred_at: string;
+  description: string | null;
+}
+
+export interface PendingFollowUp {
+  committed: boolean;
+  due_at: string | null;
+  description: string | null;
+}
+
+export interface LeadRecord {
+  lead_id: string;
+  contact: ContactDetails | null;
+  source: string | null;
+  age_days: number;
+  last_contact_date: string | null;
+  engagement_events: EngagementEvent[];
+  declared_need: string | null;
+  declared_fit: string | null;
+  stage: string | null;
+  pending_follow_up: PendingFollowUp;
+}
+
+export interface AgentResult {
+  agent_name: string;
+  status: string;
+  summary: string;
+  evidence: string[];
+  score: number | null;
+  details: Record<string, unknown>;
+}
+
+export interface WorkflowResponse {
+  workflow_id: string;
+  lead_id: string;
+  recommendation: string;
+  priority_score: number | null;
+  reasons: string[];
+  triggered_rules: string[];
+  agent_outputs: AgentResult[];
+  evidence: string[];
+  audit_reference: string;
+  errors: string[];
+}
+
+export interface AuditRecord {
+  audit_reference: string;
+  workflow_id: string;
+  lead_id: string;
+  execution_timestamp: string;
+  agent_execution_sequence: string[];
+  agent_outputs: AgentResult[];
+  triggered_rules: string[];
+  final_recommendation: string;
+  errors: string[];
+}
+
+async function handleResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(`API error ${response.status}: ${message}`);
+  }
+
+  return response.json() as Promise<T>;
+}
+
+export async function checkBackendHealth(): Promise<HealthResponse> {
+  const response = await fetch(`${API_BASE_URL}/health`);
+  return handleResponse<HealthResponse>(response);
+}
+
+export async function getLeads(): Promise<LeadRecord[]> {
+  const response = await fetch(`${API_BASE_URL}/leads`);
+  return handleResponse<LeadRecord[]>(response);
+}
+
+export async function runWorkflow(
+  lead: LeadRecord
+): Promise<WorkflowResponse> {
+  const response = await fetch(`${API_BASE_URL}/workflow/run`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ lead }),
+  });
+
+  return handleResponse<WorkflowResponse>(response);
+}
+
+export async function getAuditRecord(
+  auditReference: string
+): Promise<AuditRecord> {
+  const response = await fetch(
+    `${API_BASE_URL}/audit/${encodeURIComponent(auditReference)}`
+  );
+
+  return handleResponse<AuditRecord>(response);
+}
+</file>
+
+<file path="frontend/src/App.css">
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
+:root {
+  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #182b43;
+  background: #f5f7fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #f5f7fa; }
+button { font: inherit; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #91b5e7; outline-offset: 3px; }
+.app-shell { max-width: 1320px; margin: 0 auto; padding: 0 34px 34px; }
+.topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid #e4e9f0; }
+.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #183c68; color: #fff; font: 800 15px Manrope, sans-serif; }
+.brand strong, .brand small { display: block; }
+.brand strong { font: 700 14px Manrope, sans-serif; letter-spacing: -.2px; }
+.brand small { color: #7a899b; font-size: 11px; margin-top: 4px; }
+.connection-pill, .engine-label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #e1e8ef; background: #fff; color: #64748b; border-radius: 30px; padding: 8px 12px; font-size: 11px; font-weight: 600; }
+.connection-pill.connected { color: #167653; background: #f0faf5; border-color: #d6eee2; }
+.connection-pill.disconnected { color: #a34b54; background: #fff7f7; border-color: #f3dfe1; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #c56a70; display: inline-block; }
+.connected .status-dot, .engine-label .status-dot { background: #20956b; }
+.main-nav { display: flex; align-items: center; gap: 26px; min-height: 53px; border-bottom: 1px solid #e4e9f0; }
+.nav-link { border: 0; background: transparent; color: #718096; font-size: 12px; font-weight: 600; padding: 17px 1px 14px; cursor: pointer; border-bottom: 2px solid transparent; }
+.nav-link.active { color: #183c68; border-color: #285b91; }
+.nav-result { margin-left: auto; color: #21805f; font-size: 11px; font-weight: 600; }
+.welcome-section { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding: 42px 0 29px; }
+.eyebrow { margin: 0 0 8px; color: #6b86a7; font-size: 9px; font-weight: 800; letter-spacing: 1.35px; }
+h1, h2, h3, h4, p { margin-top: 0; }
+h1, h2, h3, h4 { font-family: Manrope, "DM Sans", sans-serif; }
+.welcome-section h1 { margin: 0; color: #18334f; font-size: clamp(27px, 3.5vw, 39px); letter-spacing: -1.4px; line-height: 1.15; }
+.welcome-copy { max-width: 610px; color: #718096; font-size: 13px; line-height: 1.7; margin: 10px 0 0; }
+.welcome-action { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+.engine-label { white-space: nowrap; }
+.primary-button, .secondary-button { border-radius: 8px; padding: 11px 15px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.primary-button { border: 1px solid #214f80; background: #214f80; color: #fff; box-shadow: 0 4px 10px #214f8018; }
+.primary-button:hover:not(:disabled) { background: #173d66; transform: translateY(-1px); }
+.primary-button:disabled { opacity: .55; cursor: not-allowed; }
+.primary-button span { margin-left: 10px; }
+.secondary-button { border: 1px solid #d8e1eb; background: #fff; color: #315b83; }
+.secondary-button:hover:not(:disabled) { background: #f4f8fc; }
+.text-button { border: 0; background: transparent; color: #315b83; font-size: 12px; font-weight: 700; cursor: pointer; }
+.metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 33px; }
+.metric-card, .panel, .how-panel, .result-panel { background: #fff; border: 1px solid #e4eaf1; border-radius: 12px; }
+.metric-card { padding: 17px 19px; min-height: 102px; }
+.metric-label { display: block; color: #8794a5; font-size: 9px; font-weight: 800; letter-spacing: .9px; }
+.metric-card strong { display: block; color: #183b64; font: 800 26px Manrope, sans-serif; margin-top: 7px; }
+.metric-card small { display: block; color: #8b97a6; font-size: 10px; margin-top: 3px; }
+.section-block { margin: 0 0 25px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 16px; }
+.section-heading h2, .section-heading h3 { margin: 0; color: #1b3552; font-size: 20px; letter-spacing: -.5px; }
+.section-copy { margin: 7px 0 0; color: #78879a; font-size: 12px; line-height: 1.65; max-width: 650px; }
+.lead-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.lead-card { display: block; width: 100%; text-align: left; border: 1px solid #e1e8ef; background: #fff; border-radius: 11px; padding: 16px; color: inherit; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.lead-card:hover { border-color: #9bb7d5; box-shadow: 0 8px 22px #183b640d; transform: translateY(-2px); }
+.lead-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lead-id { color: #69819b; font-size: 10px; font-weight: 700; letter-spacing: .3px; }
+.fit-tag { border-radius: 20px; background: #edf4fb; color: #456d94; padding: 4px 8px; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+.fit-tag.high { background: #eaf7f0; color: #237956; }
+.fit-tag.low { background: #f3f1ec; color: #7d7055; }
+.lead-card h3 { margin: 17px 0 4px; color: #1d3857; font-size: 15px; }
+.lead-card p { margin: 0; color: #8793a2; font-size: 11px; }
+.card-action { display: inline-block; margin-top: 18px; color: #2b5c8d; font-size: 11px; font-weight: 700; }
+.card-action span { margin-left: 5px; }
+.how-panel { padding: 20px; display: grid; grid-template-columns: minmax(210px, .85fr) minmax(0, 2fr); align-items: center; gap: 24px; margin-top: 25px; }
+.how-panel h2 { margin: 0; color: #1b3552; font-size: 17px; line-height: 1.4; }
+.process-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.process-steps div { border-left: 1px solid #e3eaf1; padding: 4px 10px; }
+.process-steps span { display: block; color: #7d9bbb; font-size: 9px; font-weight: 800; margin-bottom: 9px; }
+.process-steps strong, .process-steps small { display: block; }
+.process-steps strong { color: #34506e; font-size: 11px; }
+.process-steps small { color: #8a96a5; font-size: 9px; line-height: 1.5; margin-top: 4px; }
+.workspace { margin: 18px 0 32px; }
+.workspace-heading { margin-bottom: 17px; }
+.workspace-grid { display: grid; grid-template-columns: minmax(220px, .72fr) minmax(0, 1.8fr); align-items: start; gap: 15px; }
+.panel { padding: 20px; min-width: 0; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-heading h3 { margin: 0; color: #1b3552; font-size: 16px; }
+.count-badge { display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 8px; background: #edf3f9; color: #315b83; font-size: 11px; font-weight: 800; }
+.lead-list { display: grid; gap: 8px; margin-top: 17px; }
+.lead-item { display: grid; gap: 6px; width: 100%; text-align: left; border: 1px solid #e5eaf0; border-radius: 9px; background: #fff; padding: 12px; cursor: pointer; color: #30465f; }
+.lead-item:hover { border-color: #a7bdd5; }
+.lead-item.selected { border-color: #628bb5; background: #f3f7fc; box-shadow: inset 3px 0 #315f91; }
+.lead-item strong { font-size: 12px; }
+.lead-item small { color: #8794a4; font-size: 10px; }
+.profile-header { display: flex; align-items: center; gap: 12px; padding: 17px 0; border-bottom: 1px solid #edf0f4; }
+.avatar { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #eaf1f8; color: #315b83; font: 800 16px Manrope, sans-serif; }
+.profile-header h3 { margin: 0 0 4px; color: #203a58; font-size: 15px; }
+.profile-header p { margin: 0; color: #8491a1; font-size: 11px; }
+.record-label { color: #277653; background: #eff8f3; border: 1px solid #d9eee2; border-radius: 20px; padding: 5px 9px; font-size: 9px; font-weight: 700; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 18px 0; }
+.detail-grid > div { display: grid; gap: 5px; min-width: 0; }
+.detail-grid span, .advanced-meta span { color: #8a96a5; font-size: 10px; }
+.detail-grid strong, .advanced-meta strong { color: #334b65; font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+.full-width { grid-column: 1 / -1; }
+.engagement-section { border-top: 1px solid #edf0f4; padding-top: 15px; }
+.subsection-heading { display: flex; justify-content: space-between; align-items: center; }
+.subsection-heading h4 { margin: 0; color: #304963; font-size: 12px; }
+.subsection-heading span { color: #8a96a5; font-size: 10px; }
+.event-list { list-style: none; padding: 0; margin: 13px 0 0; display: grid; gap: 12px; }
+.event-list li { display: flex; gap: 10px; }
+.event-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #6d93b8; margin-top: 5px; }
+.event-list strong { color: #3b526b; font-size: 11px; }
+.event-list p { margin: 3px 0; color: #7c8999; font-size: 10px; }
+.event-list small { color: #9aa4b1; font-size: 9px; }
+.run-button { margin-top: 18px; }
+.field-note { margin: 8px 0 0; color: #8b97a5; font-size: 10px; line-height: 1.55; }
+.results-section { margin-top: 32px; border-top: 1px solid #e3e9f0; padding-top: 27px; }
+.result-state { border-radius: 20px; padding: 7px 10px; background: #eef1f5; color: #788697; font-size: 9px; font-weight: 800; letter-spacing: .5px; }
+.result-state.complete { background: #edf8f2; color: #247654; }
+.empty-state { min-height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; border: 1px dashed #d9e2eb; border-radius: 11px; background: #fbfcfd; padding: 24px; color: #7e8b9b; font-size: 11px; }
+.result-empty { margin-top: 15px; min-height: 185px; }
+.result-empty h3 { margin: 0; color: #3b536d; font-size: 15px; }
+.result-empty p { max-width: 460px; margin: 0; color: #8592a1; font-size: 11px; line-height: 1.6; }
+.empty-symbol { color: #8ca4bd; font-size: 25px; }
+.loader { width: 18px; height: 18px; border: 2px solid #d9e3ec; border-top-color: #315f91; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.result-content { margin-top: 16px; display: grid; gap: 14px; }
+.recommendation-card { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; border: 1px solid; border-radius: 12px; }
+.recommendation-card.urgent { background: #fff7f5; border-color: #f1d9d2; }
+.recommendation-card.soon { background: #fffaf1; border-color: #efe3c7; }
+.recommendation-card.nurture { background: #f3f8fc; border-color: #dce7f1; }
+.recommendation-card.request { background: #f8f6fc; border-color: #e5def1; }
+.recommendation-label { color: #7d8998; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+.recommendation-card h3 { margin: 7px 0 5px; color: #243d58; font-size: 22px; }
+.recommendation-card p { margin: 0; color: #718094; font-size: 11px; line-height: 1.6; }
+.score-box { display: grid; justify-items: center; gap: 3px; min-width: 90px; padding: 12px; border-radius: 9px; background: #ffffffb8; border: 1px solid #e5eaf0; }
+.score-box strong { color: #284b70; font: 800 22px Manrope, sans-serif; }
+.score-box span { color: #8995a4; font-size: 9px; }
+.result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.result-panel h3 { margin: 0 0 13px; color: #233d58; font-size: 15px; }
+.evidence-list { padding-left: 18px; margin: 0; color: #5e7085; font-size: 11px; line-height: 1.7; }
+.evidence-list li + li { margin-top: 7px; }
+.next-action { margin-top: 18px; padding: 13px; border-radius: 9px; background: #f2f6fa; border: 1px solid #e4ebf2; }
+.next-action p { margin: 0; color: #34516e; font-size: 11px; line-height: 1.65; }
+.audit-reference { display: grid; gap: 5px; border-top: 1px solid #edf0f4; margin-top: 17px; padding-top: 12px; }
+.audit-reference span { color: #8b97a5; font-size: 9px; }
+.audit-reference strong { color: #34516e; font-size: 10px; overflow-wrap: anywhere; }
+.advanced-panel { border: 1px solid #e1e8ef; border-radius: 11px; background: #fff; }
+.advanced-panel > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; cursor: pointer; list-style: none; }
+.advanced-panel > summary::-webkit-details-marker { display: none; }
+.advanced-panel > summary strong, .advanced-panel > summary small { display: block; }
+.advanced-panel > summary strong { color: #2d4966; font-size: 12px; }
+.advanced-panel > summary small { margin-top: 4px; color: #8a96a5; font-size: 10px; }
+.advanced-toggle { color: #315e8d; font-size: 10px; font-weight: 700; }
+.advanced-panel[open] .advanced-toggle { font-size: 0; }
+.advanced-panel[open] .advanced-toggle::after { content: "Hide details"; font-size: 10px; }
+.advanced-content { border-top: 1px solid #edf0f4; padding: 18px; display: grid; gap: 20px; }
+.advanced-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.advanced-meta > div { display: grid; gap: 5px; min-width: 0; }
+.advanced-subsection h3 { margin: 0 0 12px; color: #304963; font-size: 13px; }
+.rule-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.rule-chip { display: inline-flex; border: 1px solid #e0e8f0; background: #f5f8fb; color: #536c86; border-radius: 6px; padding: 6px 9px; font-size: 9px; }
+.agent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.agent-card { border: 1px solid #e5eaf0; border-radius: 9px; padding: 13px; min-width: 0; }
+.agent-card-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+.step-number { color: #7894b0; font-size: 9px; font-weight: 800; }
+.agent-status { color: #26805d; background: #eff8f3; border-radius: 20px; padding: 4px 7px; font-size: 8px; font-weight: 700; }
+.agent-card h4 { margin: 0 0 6px; color: #314c68; font-size: 12px; }
+.agent-card p, .agent-card li { color: #758397; font-size: 10px; line-height: 1.55; }
+.agent-card ul { padding-left: 15px; margin: 5px 0; }
+.detail-label { display: block; color: #8491a1; font-size: 9px; margin: 10px 0 4px; }
+.agent-score { color: #315e8d !important; font-weight: 700; }
+.raw-details { margin-top: 9px; }
+.raw-details summary { cursor: pointer; color: #315e8d; font-size: 10px; font-weight: 700; }
+pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 7px; background: #f5f7fa; color: #536477; padding: 11px; font-size: 9px; line-height: 1.5; }
+.audit-section { border-top: 1px solid #edf0f4; padding-top: 17px; }
+.audit-section .panel-heading { align-items: center; }
+.audit-section .panel-heading h3 { margin-bottom: 4px; }
+.audit-section .panel-heading p { margin: 0; }
+.success-note { color: #237653; font-size: 10px; font-weight: 700; }
+.audit-result { margin-top: 12px; }
+.audit-result .advanced-meta { margin-bottom: 12px; }
+.muted { color: #8793a2; font-size: 11px; line-height: 1.6; }
+.error-banner { margin: 12px 0; padding: 11px 13px; border: 1px solid #f0d5d8; border-radius: 8px; background: #fff6f6; color: #9d4a53; font-size: 11px; overflow-wrap: anywhere; }
+.footer { display: flex; justify-content: space-between; gap: 18px; border-top: 1px solid #e3e9f0; margin-top: 34px; padding-top: 17px; color: #929dab; font-size: 9px; line-height: 1.5; }
+@media (max-width: 900px) {
+  .app-shell { padding: 0 22px 28px; }
+  .welcome-section { align-items: flex-start; flex-direction: column; }
+  .welcome-action { justify-content: flex-start; }
+  .how-panel { grid-template-columns: 1fr; }
+  .workspace-grid { grid-template-columns: 1fr; }
+  .lead-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .app-shell { padding: 0 15px 24px; }
+  .topbar { min-height: 68px; }
+  .brand strong { font-size: 12px; }
+  .brand small { font-size: 10px; }
+  .connection-pill { padding: 7px 9px; font-size: 9px; }
+  .main-nav { gap: 19px; }
+  .welcome-section { padding: 30px 0 22px; }
+  .welcome-section h1 { font-size: 29px; }
+  .welcome-action { align-items: flex-start; flex-direction: column; }
+  .metrics-grid { grid-template-columns: 1fr; gap: 9px; margin-bottom: 25px; }
+  .metric-card { min-height: 82px; padding: 13px 15px; }
+  .metric-card strong { font-size: 22px; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .lead-grid, .result-grid, .agent-grid { grid-template-columns: 1fr; }
+  .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel { padding: 15px; }
+  .detail-grid { gap: 11px; }
+  .recommendation-card { align-items: flex-start; flex-direction: column; padding: 17px; }
+  .score-box { display: flex; align-items: center; gap: 8px; }
+  .advanced-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advanced-content { padding: 14px; }
+  .audit-section .panel-heading { align-items: flex-start; flex-direction: column; }
+  .footer { flex-direction: column; gap: 5px; }
+}
+</file>
+
+<file path="frontend/src/App.tsx">
+import { useEffect, useMemo, useState } from "react";
+import {
+  checkBackendHealth,
+  getLeads,
+  runWorkflow,
+  getAuditRecord,
+  type HealthResponse,
+  type LeadRecord,
+  type WorkflowResponse,
+  type AuditRecord,
+  type AgentResult,
+} from "./api";
+import "./App.css";
+
+type View = "overview" | "prioritize";
+
+const agentGuides: Record<string, string> = {
+  "Lead Intake Agent": "Checks whether essential lead information is available and valid.",
+  "Recency Agent": "Evaluates lead age and how recently the lead was contacted.",
+  "Engagement Agent": "Measures recorded engagement from the lead.",
+  "Fit & SLA Agent": "Checks declared lead fit and overdue follow-up commitments.",
+  "Lead Priority Decision Agent": "Combines agent findings and applies deterministic decision rules.",
+};
+
+const recommendationCopy: Record<string, { title: string; description: string; action: string }> = {
+  FOLLOW_UP_NOW: {
+    title: "Follow up now",
+    description: "This lead needs immediate attention based on the available follow-up signals.",
+    action: "Contact the lead as soon as practical and address the overdue commitment.",
+  },
+  FOLLOW_UP_SOON: {
+    title: "Follow up soon",
+    description: "This lead should remain high on the team's upcoming follow-up list.",
+    action: "Schedule the next contact and keep the lead moving through the sales process.",
+  },
+  NURTURE: {
+    title: "Continue nurturing",
+    description: "The available signals suggest a lower immediate follow-up priority.",
+    action: "Continue appropriate nurturing and review again when new engagement is recorded.",
+  },
+  REQUEST_DATA: {
+    title: "Complete lead information",
+    description: "The system needs additional mandatory information before it can prioritize this lead reliably.",
+    action: "Review the lead record and provide the missing contact or stage information.",
+  },
+};
+
+function App() {
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [leads, setLeads] = useState<LeadRecord[]>([]);
+  const [selectedLeadId, setSelectedLeadId] = useState("");
+  const [result, setResult] = useState<WorkflowResponse | null>(null);
+  const [auditRecord, setAuditRecord] = useState<AuditRecord | null>(null);
+  const [view, setView] = useState<View>("overview");
+  const [loading, setLoading] = useState(true);
+  const [running, setRunning] = useState(false);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [auditError, setAuditError] = useState("");
+
+  const selectedLead = leads.find((lead) => lead.lead_id === selectedLeadId) ?? null;
+  const attentionCount = useMemo(
+    () => leads.filter((lead) => lead.pending_follow_up.committed).length,
+    [leads]
+  );
+
+  useEffect(() => {
+    async function loadDashboard() {
+      try {
+        setLoading(true);
+        setError("");
+        const [healthData, leadData] = await Promise.all([checkBackendHealth(), getLeads()]);
+        setHealth(healthData);
+        setLeads(leadData);
+        if (leadData.length > 0) setSelectedLeadId(leadData[0].lead_id);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unable to load the application data.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    void loadDashboard();
+  }, []);
+
+  async function handleRunWorkflow() {
+    if (!selectedLead) return;
+    try {
+      setRunning(true);
+      setError("");
+      setAuditError("");
+      setResult(null);
+      setAuditRecord(null);
+      const workflowResult = await runWorkflow(selectedLead);
+      setResult(workflowResult);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Prioritization could not be completed.");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function handleLoadAudit() {
+    if (!result) return;
+    try {
+      setAuditLoading(true);
+      setAuditError("");
+      setAuditRecord(null);
+      const record = await getAuditRecord(result.audit_reference);
+      setAuditRecord(record);
+    } catch (err) {
+      setAuditError(err instanceof Error ? err.message : "Unable to retrieve the audit record.");
+    } finally {
+      setAuditLoading(false);
+    }
+  }
+
+  function selectLead(leadId: string) {
+    setSelectedLeadId(leadId);
+    setResult(null);
+    setAuditRecord(null);
+    setError("");
+    setAuditError("");
+  }
+
+  function displayValue(value: string | null | undefined) {
+    return value || "Not provided";
+  }
+
+  function recommendationClass(recommendation: string) {
+    if (recommendation === "FOLLOW_UP_NOW") return "urgent";
+    if (recommendation === "FOLLOW_UP_SOON") return "soon";
+    if (recommendation === "NURTURE") return "nurture";
+    return "request";
+  }
+
+  function renderAgentCard(agent: AgentResult, index: number) {
+    return (
+      <article className="agent-card" key={`${agent.agent_name}-${index}`}>
+        <div className="agent-card-heading">
+          <span className="step-number">0{index + 1}</span>
+          <span className="agent-status">{agent.status}</span>
+        </div>
+        <h4>{agent.agent_name}</h4>
+        <p>{agentGuides[agent.agent_name] || "Processes its assigned workflow information."}</p>
+        <strong className="detail-label">Agent summary</strong>
+        <p>{agent.summary}</p>
+        {agent.score !== null && <p className="agent-score">Score: {agent.score}</p>}
+        {agent.evidence.length > 0 && (
+          <>
+            <strong className="detail-label">Evidence</strong>
+            <ul>{agent.evidence.map((item, i) => <li key={i}>{item}</li>)}</ul>
+          </>
+        )}
+        <details className="raw-details">
+          <summary>View structured output</summary>
+          <pre>{JSON.stringify(agent.details, null, 2)}</pre>
+        </details>
+      </article>
+    );
+  }
+
+  const recommendation = result ? recommendationCopy[result.recommendation] : null;
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" onClick={() => setView("overview")}>
+          <span className="brand-mark">A7</span>
+          <span>
+            <strong>Lead Follow-up Intelligence</strong>
+            <small>Sales Operations Workspace</small>
+          </span>
+        </a>
+        <div className="topbar-right">
+          <span className={`connection-pill ${health ? "connected" : "disconnected"}`}>
+            <span className="status-dot" />
+            {health ? "System connected" : "System unavailable"}
+          </span>
+        </div>
+      </header>
+
+      <nav className="main-nav" aria-label="Main navigation">
+        <button className={view === "overview" ? "nav-link active" : "nav-link"} onClick={() => setView("overview")}>Overview</button>
+        <button className={view === "prioritize" ? "nav-link active" : "nav-link"} onClick={() => setView("prioritize")}>Prioritize a lead</button>
+        {result && <span className="nav-result">Latest recommendation ready</span>}
+      </nav>
+
+      <section className="welcome-section" id="top">
+        <div>
+          <p className="eyebrow">AA007 · SALES OPERATIONS</p>
+          <h1>Make every follow-up count.</h1>
+          <p className="welcome-copy">
+            Review lead signals, understand follow-up priority, and decide what your team should do next.
+          </p>
+        </div>
+        <div className="welcome-action">
+          <span className="engine-label"><span className="status-dot" /> Evidence-based prioritization</span>
+          <button className="primary-button" onClick={() => setView("prioritize")}>Prioritize a lead <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      {error && <div className="error-banner" role="alert">{error}</div>}
+
+      {view === "overview" && (
+        <>
+          <section className="metrics-grid" aria-label="Lead overview">
+            <article className="metric-card">
+              <span className="metric-label">SAMPLE LEADS</span>
+              <strong>{loading ? "—" : leads.length}</strong>
+              <small>Available records to review</small>
+            </article>
+            <article className="metric-card">
+              <span className="metric-label">COMMITTED FOLLOW-UPS</span>
+              <strong>{loading ? "—" : attentionCount}</strong>
+              <small>Commitments evaluated by the workflow</small>
+            </article>
+            <article className="metric-card">
+              <span className="metric-label">DECISION OUTCOMES</span>
+              <strong>04</strong>
+              <small>Four supported recommendations</small>
+            </article>
+          </section>
+
+          <section className="section-block">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">GET STARTED</p>
+                <h2>Choose a lead to review</h2>
+                <p className="section-copy">Select one of the available sample records to see its business information and run prioritization.</p>
+              </div>
+              <button className="secondary-button" onClick={() => setView("prioritize")}>Open lead workspace →</button>
+            </div>
+            {loading ? (
+              <div className="empty-state"><span className="loader" />Loading sample leads…</div>
+            ) : leads.length === 0 ? (
+              <div className="empty-state">No sample leads are currently available. Check the backend connection and try again.</div>
+            ) : (
+              <div className="lead-grid">
+                {leads.map((lead) => (
+                  <button className="lead-card" key={lead.lead_id} onClick={() => { selectLead(lead.lead_id); setView("prioritize"); }}>
+                    <div className="lead-card-top">
+                      <span className="lead-id">{lead.lead_id}</span>
+                      <span className={`fit-tag ${(lead.declared_fit || "unknown").toLowerCase()}`}>{lead.declared_fit || "Fit unknown"}</span>
+                    </div>
+                    <h3>{lead.contact?.name || "Unnamed lead"}</h3>
+                    <p>{lead.stage || "Stage not provided"} · {lead.age_days} days old</p>
+                    <span className="card-action">Review lead <span aria-hidden="true">→</span></span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="how-panel">
+            <div>
+              <p className="eyebrow">A CLEAR BUSINESS PROCESS</p>
+              <h2>From lead information to a practical next step</h2>
+              <p className="section-copy">The application evaluates recorded lead details and returns a consistent recommendation with reasons and supporting evidence.</p>
+            </div>
+            <div className="process-steps">
+              <div><span>01</span><strong>Review input</strong><small>Lead details and engagement</small></div>
+              <div><span>02</span><strong>Prioritize</strong><small>Consistent business rules</small></div>
+              <div><span>03</span><strong>Understand why</strong><small>Reasons and evidence</small></div>
+              <div><span>04</span><strong>Take action</strong><small>Recommended next step</small></div>
+            </div>
+          </section>
+        </>
+      )}
+
+      {view === "prioritize" && (
+        <section className="workspace">
+          <div className="section-heading workspace-heading">
+            <div>
+              <p className="eyebrow">LEAD WORKSPACE</p>
+              <h2>Review and prioritize</h2>
+              <p className="section-copy">Choose a sample lead, check the information, and run the prioritization workflow.</p>
+            </div>
+            <button className="text-button" onClick={() => setView("overview")}>← Back to overview</button>
+          </div>
+
+          <div className="workspace-grid">
+            <aside className="panel lead-panel">
+              <div className="panel-heading">
+                <div><p className="eyebrow">AVAILABLE RECORDS</p><h3>Lead list</h3></div>
+                <span className="count-badge">{leads.length}</span>
+              </div>
+              {loading ? <p className="muted">Loading leads…</p> : leads.length === 0 ? <p className="muted">No lead records available.</p> : (
+                <div className="lead-list">
+                  {leads.map((lead) => (
+                    <button className={`lead-item ${selectedLeadId === lead.lead_id ? "selected" : ""}`} key={lead.lead_id} onClick={() => selectLead(lead.lead_id)}>
+                      <span className="lead-id">{lead.lead_id}</span>
+                      <strong>{lead.contact?.name || "Unnamed lead"}</strong>
+                      <small>{lead.stage || "No stage"} · {lead.age_days} days old</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </aside>
+
+            <section className="panel detail-panel">
+              <div className="panel-heading">
+                <div><p className="eyebrow">BUSINESS INPUT</p><h3>Lead information</h3></div>
+                {selectedLead && <span className="record-label">Selected lead</span>}
+              </div>
+              {!selectedLead ? <div className="empty-state">Select a lead from the list to review its information.</div> : (
+                <>
+                  <div className="profile-header">
+                    <div className="avatar">{(selectedLead.contact?.name || "L").charAt(0).toUpperCase()}</div>
+                    <div><h3>{selectedLead.contact?.name || selectedLead.lead_id}</h3><p>{selectedLead.contact?.email || selectedLead.contact?.phone || "Contact details not provided"}</p></div>
+                  </div>
+                  <div className="detail-grid">
+                    <div><span>Lead ID</span><strong>{selectedLead.lead_id}</strong></div>
+                    <div><span>Lead source</span><strong>{displayValue(selectedLead.source)}</strong></div>
+                    <div><span>Sales stage</span><strong>{displayValue(selectedLead.stage)}</strong></div>
+                    <div><span>Lead age</span><strong>{selectedLead.age_days} days</strong></div>
+                    <div><span>Declared fit</span><strong>{displayValue(selectedLead.declared_fit)}</strong></div>
+                    <div><span>Last contact</span><strong>{displayValue(selectedLead.last_contact_date)}</strong></div>
+                    <div className="full-width"><span>Declared need</span><strong>{displayValue(selectedLead.declared_need)}</strong></div>
+                    <div className="full-width"><span>Follow-up commitment</span><strong>{selectedLead.pending_follow_up.committed ? "Committed" : "No committed follow-up"}{selectedLead.pending_follow_up.due_at ? ` · Due ${selectedLead.pending_follow_up.due_at}` : ""}</strong></div>
+                  </div>
+                  <div className="engagement-section">
+                    <div className="subsection-heading"><h4>Recorded engagement</h4><span>{selectedLead.engagement_events.length} events</span></div>
+                    {selectedLead.engagement_events.length === 0 ? <p className="muted">No engagement events recorded.</p> : (
+                      <ul className="event-list">
+                        {selectedLead.engagement_events.map((event, index) => <li key={`${event.event_type}-${index}`}><span className="event-dot" /><div><strong>{event.event_type}</strong><p>{event.description || "No additional description"}</p><small>{event.occurred_at}</small></div></li>)}
+                      </ul>
+                    )}
+                  </div>
+                  <button className="primary-button run-button" onClick={handleRunWorkflow} disabled={running || loading || !health}>
+                    {running ? "Evaluating lead…" : "Run prioritization"} {!running && <span aria-hidden="true">→</span>}
+                  </button>
+                  {!health && <p className="field-note">Connect the backend before running prioritization.</p>}
+                  <p className="field-note">The recommendation is based on the selected record and the existing deterministic workflow.</p>
+                </>
+              )}
+            </section>
+          </div>
+        </section>
+      )}
+
+      <section className="results-section">
+        <div className="section-heading">
+          <div><p className="eyebrow">DECISION RESULT</p><h2>Your prioritization result</h2></div>
+          <span className={`result-state ${result ? "complete" : ""}`}>{running ? "IN PROGRESS" : result ? "COMPLETE" : "AWAITING RUN"}</span>
+        </div>
+
+        {!result && !running && <div className="empty-state result-empty"><span className="empty-symbol">◎</span><h3>Your recommendation will appear here</h3><p>Choose a lead and run prioritization. The result will include a clear next step and the evidence behind it.</p></div>}
+        {running && <div className="empty-state result-empty"><span className="loader" /><h3>Reviewing lead signals</h3><p>The prioritization workflow is evaluating the selected lead.</p></div>}
+
+        {result && recommendation && (
+          <div className="result-content">
+            <article className={`recommendation-card ${recommendationClass(result.recommendation)}`}>
+              <div>
+                <span className="recommendation-label">RECOMMENDATION FOR {result.lead_id}</span>
+                <h3>{recommendation.title}</h3>
+                <p>{recommendation.description}</p>
+              </div>
+              <div className="score-box"><strong>{result.priority_score ?? "—"}</strong><span>Priority score</span></div>
+            </article>
+
+            <div className="result-grid">
+              <section className="panel result-panel">
+                <p className="eyebrow">WHY THIS RESULT</p>
+                <h3>Reasons for the recommendation</h3>
+                {result.reasons.length ? <ul className="evidence-list">{result.reasons.map((reason, i) => <li key={i}>{reason}</li>)}</ul> : <p className="muted">No additional reasons were returned.</p>}
+                <div className="next-action">
+                  <span className="eyebrow">RECOMMENDED NEXT ACTION</span>
+                  <p>{recommendation.action}</p>
+                </div>
+              </section>
+              <section className="panel result-panel">
+                <p className="eyebrow">SUPPORTING INFORMATION</p>
+                <h3>Evidence from this lead</h3>
+                {result.evidence.length ? <ul className="evidence-list">{result.evidence.map((item, i) => <li key={i}>{item}</li>)}</ul> : <p className="muted">No consolidated evidence was returned.</p>}
+                <div className="audit-reference"><span>Audit reference</span><strong>{result.audit_reference}</strong></div>
+              </section>
+            </div>
+
+            <details className="advanced-panel">
+              <summary><span><strong>Advanced details</strong><small>Agent contributions, decision rules and audit trace</small></span><span className="advanced-toggle">View details</span></summary>
+              <div className="advanced-content">
+                <div className="advanced-meta">
+                  <div><span>Workflow ID</span><strong>{result.workflow_id}</strong></div>
+                  <div><span>Lead ID</span><strong>{result.lead_id}</strong></div>
+                  <div><span>Agent results</span><strong>{result.agent_outputs.length}</strong></div>
+                  <div><span>Triggered rules</span><strong>{result.triggered_rules.length}</strong></div>
+                </div>
+                <section className="advanced-subsection">
+                  <h3>Triggered decision rules</h3>
+                  {result.triggered_rules.length ? <div className="rule-list">{result.triggered_rules.map((rule) => <span className="rule-chip" key={rule}>{rule}</span>)}</div> : <p className="muted">No triggered rules were returned.</p>}
+                </section>
+                <section className="advanced-subsection">
+                  <h3>Agent contributions</h3>
+                  <div className="agent-grid">{result.agent_outputs.map(renderAgentCard)}</div>
+                </section>
+                <section className="advanced-subsection audit-section">
+                  <div className="panel-heading"><div><h3>Audit record</h3><p className="muted">Retrieve the record using the reference generated for this workflow run.</p></div><button className="secondary-button" onClick={handleLoadAudit} disabled={auditLoading}>{auditLoading ? "Retrieving…" : "Retrieve audit record"}</button></div>
+                  {auditError && <div className="error-banner" role="alert">{auditError}</div>}
+                  {auditRecord && (
+                    <div className="audit-result">
+                      <p className="success-note">Audit record retrieved.</p>
+                      <div className="advanced-meta">
+                        <div><span>Audit reference</span><strong>{auditRecord.audit_reference}</strong></div>
+                        <div><span>Execution time (UTC)</span><strong>{auditRecord.execution_timestamp}</strong></div>
+                        <div><span>Final recommendation</span><strong>{auditRecord.final_recommendation}</strong></div>
+                        <div><span>Agent sequence</span><strong>{auditRecord.agent_execution_sequence.length} agents</strong></div>
+                      </div>
+                      <details className="raw-details"><summary>View recorded execution sequence and data</summary><ol>{auditRecord.agent_execution_sequence.map((name, i) => <li key={`${name}-${i}`}>{name}</li>)}</ol><pre>{JSON.stringify(auditRecord, null, 2)}</pre></details>
+                    </div>
+                  )}
+                  <p className="field-note">Audit records are currently held in memory and are cleared when the backend restarts.</p>
+                </section>
+              </div>
+            </details>
+            {result.errors.length > 0 && <div className="error-banner">{result.errors.map((item, i) => <p key={i}>{item}</p>)}</div>}
+          </div>
+        )}
+      </section>
+
+      <footer className="footer">
+        <span>AA007 · Lead Follow-up Prioritization Intelligence</span>
+        <span>Recommendations are evidence-based decision support; customer contact remains a human action.</span>
+      </footer>
+    </main>
+  );
+}
+
+export default App;
+</file>
+
+<file path="backend/app/main.py">
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Load backend/.env before importing workflow services.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.data.seed_leads import get_seed_leads
+from app.models.schemas import (
+    LeadRecord,
+    WorkflowRequest,
+    WorkflowResponse,
+)
+from app.services.workflow_service import LeadWorkflowService
+from app.services.audit_service import audit_service
+
+
+app = FastAPI(
+    title="AA007 - Lead Follow-up Prioritization Intelligence",
+    description="Deterministic agentic AI MVP for lead follow-up prioritization.",
+    version="0.1.0",
+)
+
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://127.0.0.1:5173,http://127.0.0.1:5174"
+    ).split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+workflow_service = LeadWorkflowService()
+
+
+@app.get("/")
+def root():
+    return {
+        "project": "AA007 - Lead Follow-up Prioritization Intelligence",
+        "status": "running",
+        "message": "Welcome to the AA007 API",
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "service": "AA007 Backend",
+    }
+
+
+@app.get("/leads", response_model=list[LeadRecord])
+def list_leads():
+    """Return the seeded sample leads."""
+    return get_seed_leads()
+
+
+@app.post("/workflow/run", response_model=WorkflowResponse)
+def run_lead_workflow(request: WorkflowRequest):
+    """Execute all five agents and return the lead decision."""
+    return workflow_service.run(request)
+
+
+@app.get("/audit/{audit_reference}")
+def get_audit_record(audit_reference: str):
+    """Retrieve an actual stored workflow audit record."""
+    record = audit_service.get_audit_record(audit_reference)
+
+    if record is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Audit record not found.",
+        )
+
+    return record
+</file>
+
+<file path="backend/tests/test_health.py">
+from datetime import date, datetime, timedelta, timezone
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.data.seed_leads import get_seed_leads
+from app.models.schemas import (
+    ContactDetails,
+    EngagementEvent,
+    LeadRecord,
+    LeadStage,
+    PendingFollowUp,
+    WorkflowRequest,
+)
+from app.services.workflow_service import LeadWorkflowService
+
+
+client = TestClient(app)
+
+
+def test_root_endpoint():
+    response = client.get("/")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["status"] == "running"
+    assert data["project"] == (
+        "AA007 - Lead Follow-up Prioritization Intelligence"
+    )
+
+
+def test_health_endpoint():
+    response = client.get("/health")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["status"] == "healthy"
+    assert data["service"] == "AA007 Backend"
+
+
+def test_hot_seed_lead_follow_up_now():
+    lead = next(
+        item for item in get_seed_leads()
+        if item.lead_id == "AA007-HOT-001"
+    )
+
+    result = LeadWorkflowService().run(WorkflowRequest(lead=lead))
+
+    assert result.recommendation == "FOLLOW_UP_NOW"
+    assert "AA007-RULE-02" in result.triggered_rules
+
+
+def test_warm_seed_lead_follow_up_soon():
+    lead = next(
+        item for item in get_seed_leads()
+        if item.lead_id == "AA007-WARM-001"
+    )
+
+    result = LeadWorkflowService().run(WorkflowRequest(lead=lead))
+
+    assert result.recommendation == "FOLLOW_UP_SOON"
+    assert "AA007-RULE-05" in result.triggered_rules
+
+
+def test_stale_seed_lead_nurture():
+    lead = next(
+        item for item in get_seed_leads()
+        if item.lead_id == "AA007-STALE-001"
+    )
+
+    result = LeadWorkflowService().run(WorkflowRequest(lead=lead))
+
+    assert result.recommendation == "NURTURE"
+    assert "AA007-RULE-04" in result.triggered_rules
+
+
+def test_missing_mandatory_data_requests_data():
+    lead = LeadRecord(
+        lead_id="AA007-MISSING-001",
+        contact=None,
+        source="Website",
+        age_days=2,
+        last_contact_date=date.today(),
+        declared_fit="HIGH",
+        stage=LeadStage.NEW,
+    )
+
+    result = LeadWorkflowService().run(WorkflowRequest(lead=lead))
+
+    assert result.recommendation == "REQUEST_DATA"
+    assert "AA007-RULE-01" in result.triggered_rules
+
+
+def test_high_fit_recent_engagement_triggers_rule_03():
+    today = date.today()
+
+    lead = LeadRecord(
+        lead_id="AA007-HIGH-FIT-001",
+        contact=ContactDetails(
+            name="Test Lead",
+            email="test@example.com",
+        ),
+        source="Website",
+        age_days=2,
+        last_contact_date=today,
+        engagement_events=[
+            EngagementEvent(
+                event_type="EMAIL_REPLY",
+                occurred_at=today,
+                description="Recent positive engagement",
+            ),
+        ],
+        declared_need="Interested in a product demonstration",
+        declared_fit="HIGH",
+        stage=LeadStage.CONTACTED,
+        pending_follow_up=PendingFollowUp(
+            committed=False,
+        ),
+    )
+
+    result = LeadWorkflowService().run(WorkflowRequest(lead=lead))
+
+    assert result.recommendation == "FOLLOW_UP_NOW"
+    assert "AA007-RULE-03" in result.triggered_rules
+
+
+def test_workflow_executes_all_five_agents():
+    lead = get_seed_leads()[0]
+
+    result = LeadWorkflowService().run(WorkflowRequest(lead=lead))
+
+    expected_agents = {
+        "Lead Intake Agent",
+        "Recency Agent",
+        "Engagement Agent",
+        "Fit & SLA Agent",
+        "Lead Priority Decision Agent",
+    }
+
+    actual_agents = {
+        agent.agent_name for agent in result.agent_outputs
+    }
+
+    assert actual_agents == expected_agents
+    assert len(result.agent_outputs) == 5
+
+
+def test_workflow_generates_unique_audit_reference():
+    lead = get_seed_leads()[0]
+    service = LeadWorkflowService()
+
+    first = service.run(WorkflowRequest(lead=lead))
+    second = service.run(WorkflowRequest(lead=lead))
+
+    assert first.workflow_id != second.workflow_id
+    assert first.audit_reference == f"AUDIT-{first.workflow_id}"
+    assert second.audit_reference == f"AUDIT-{second.workflow_id}"
+
+
+def test_workflow_api_returns_complete_result():
+    response = client.post(
+        "/workflow/run",
+        json={
+            "lead": get_seed_leads()[0].model_dump(mode="json")
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["recommendation"] == "FOLLOW_UP_NOW"
+    assert len(data["agent_outputs"]) == 5
+    assert len(data["evidence"]) > 0
+    assert data["audit_reference"].startswith("AUDIT-")
+
+
+def test_workflow_audit_record_is_retrievable():
+    response = client.post(
+        "/workflow/run",
+        json={
+            "lead": get_seed_leads()[0].model_dump(mode="json")
+        },
+    )
+
+    assert response.status_code == 200
+
+    workflow_data = response.json()
+    audit_reference = workflow_data["audit_reference"]
+
+    audit_response = client.get(f"/audit/{audit_reference}")
+
+    assert audit_response.status_code == 200
+
+    audit_data = audit_response.json()
+
+    assert audit_data["audit_reference"] == audit_reference
+    assert audit_data["workflow_id"] == workflow_data["workflow_id"]
+    assert audit_data["lead_id"] == workflow_data["lead_id"]
+    assert audit_data["final_recommendation"] == workflow_data["recommendation"]
+    assert len(audit_data["agent_execution_sequence"]) == 5
+    assert len(audit_data["agent_outputs"]) == 5
+    assert isinstance(audit_data["execution_timestamp"], str)
+    assert isinstance(audit_data["triggered_rules"], list)
+    assert isinstance(audit_data["errors"], list)
+
+    # Verify controlled LLM metadata is preserved in the audit record.
+    expected_metadata_fields = {
+        "llm_used",
+        "provider",
+        "model",
+        "status",
+        "fallback_used",
+        "validation_status",
+    }
+
+    llm_metadata = audit_data["llm_metadata"]
+
+    assert set(llm_metadata) == expected_metadata_fields
+    assert llm_metadata == workflow_data["llm_metadata"]
+    assert llm_metadata["status"] in {"success", "fallback"}
+    assert llm_metadata["llm_used"] in {"True", "False"}
+    assert llm_metadata["fallback_used"] in {"True", "False"}
+    assert llm_metadata["validation_status"] in {
+        "passed",
+        "not_applicable",
+    }
+
+
+def test_audit_record_contains_all_five_agents_in_order():
+    response = client.post(
+        "/workflow/run",
+        json={
+            "lead": get_seed_leads()[0].model_dump(mode="json")
+        },
+    )
+
+    audit_reference = response.json()["audit_reference"]
+    audit_response = client.get(f"/audit/{audit_reference}")
+
+    assert audit_response.status_code == 200
+
+    audit_data = audit_response.json()
+
+    expected_sequence = [
+        "Lead Intake Agent",
+        "Recency Agent",
+        "Engagement Agent",
+        "Fit & SLA Agent",
+        "Lead Priority Decision Agent",
+    ]
+
+    assert audit_data["agent_execution_sequence"] == expected_sequence
+
+
+def test_unknown_audit_reference_returns_404():
+    response = client.get("/audit/AUDIT-NOT-FOUND")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Audit record not found."
+
+
+def test_workflow_records_langgraph_node_execution_order():
+    response = client.post(
+        "/workflow/run",
+        json={
+            "lead": get_seed_leads()[0].model_dump(mode="json")
+        },
+    )
+
+    assert response.status_code == 200
+
+    audit_reference = response.json()["audit_reference"]
+    audit_response = client.get(f"/audit/{audit_reference}")
+
+    assert audit_response.status_code == 200
+
+    trace = audit_response.json()["graph_execution_trace"]
+
+    expected_nodes = [
+        "initialize_context",
+        "lead_intake",
+        "recency",
+        "engagement",
+        "fit_sla",
+        "decision",
+        "llm_enhancement",
+        "route_follow_up_now",
+        "finalize",
+    ]
+
+    completed_nodes = [
+        event["node"]
+        for event in trace
+        if event["status"] == "completed"
+    ]
+
+    assert completed_nodes == expected_nodes
+
+
+def test_workflow_records_started_and_completed_for_each_node():
+    response = client.post(
+        "/workflow/run",
+        json={
+            "lead": get_seed_leads()[0].model_dump(mode="json")
+        },
+    )
+
+    assert response.status_code == 200
+
+    audit_reference = response.json()["audit_reference"]
+    audit_response = client.get(f"/audit/{audit_reference}")
+
+    assert audit_response.status_code == 200
+
+    trace = audit_response.json()["graph_execution_trace"]
+
+    expected_events = [
+        {"node": node, "status": status}
+        for node in [
+            "initialize_context",
+            "lead_intake",
+            "recency",
+            "engagement",
+            "fit_sla",
+            "decision",
+            "llm_enhancement",
+            "route_follow_up_now",
+            "finalize",
+        ]
+        for status in ["started", "completed"]
+    ]
+
+    assert trace == expected_events
+
+
+def test_all_conditional_routes_are_recorded_in_audit():
+    seed_leads = {
+        lead.lead_id: lead
+        for lead in get_seed_leads()
+    }
+
+    scenarios = [
+        ("AA007-HOT-001", "FOLLOW_UP_NOW", "route_follow_up_now"),
+        ("AA007-WARM-001", "FOLLOW_UP_SOON", "route_follow_up_soon"),
+        ("AA007-STALE-001", "NURTURE", "route_nurture"),
+    ]
+
+    missing_lead = LeadRecord(
+        lead_id="AA007-MISSING-ROUTE-001",
+        contact=None,
+        source="Website",
+        age_days=2,
+        last_contact_date=date.today(),
+        declared_fit="HIGH",
+        stage=LeadStage.NEW,
+    )
+
+    scenarios.append(
+        (missing_lead.lead_id, "REQUEST_DATA", "route_request_data")
+    )
+    seed_leads[missing_lead.lead_id] = missing_lead
+
+    for lead_id, expected_recommendation, expected_route in scenarios:
+        response = client.post(
+            "/workflow/run",
+            json={"lead": seed_leads[lead_id].model_dump(mode="json")},
+        )
+
+        assert response.status_code == 200, lead_id
+        workflow_data = response.json()
+
+        assert workflow_data["recommendation"] == expected_recommendation
+
+        audit_response = client.get(
+            f"/audit/{workflow_data['audit_reference']}"
+        )
+        assert audit_response.status_code == 200
+
+        trace = audit_response.json()["graph_execution_trace"]
+
+        completed_routes = [
+            event["node"]
+            for event in trace
+            if event["status"] == "completed"
+            and event["node"].startswith("route_")
+        ]
+
+        assert completed_routes == [expected_route], lead_id
+        assert {
+            "node": expected_route,
+            "status": "started",
+        } in trace
+        assert {
+            "node": expected_route,
+            "status": "completed",
+        } in trace
+</file>
+
+<file path="README.md">
+# AA007 — Lead Follow-up Prioritization Intelligence
+
+**RealRails Agentic AI Internship — Batch 2 | Phase 3.2**
+
+A business-focused, five-agent lead follow-up decision-support application using deterministic business rules, LangGraph orchestration and controlled LLM enhancement.
+
+## Business Problem
+
+Sales teams need a consistent way to prioritize lead follow-up using contact recency, engagement, declared fit and pending follow-up commitments instead of manual guesswork.
+
+## Product Solution
+
+AA007 evaluates structured lead information and provides:
+- A recommended business action
+- Reasons supporting the recommendation
+- Evidence from the lead record
+- Agent outputs and decision details
+- An audit reference for workflow review
+
+Primary users: sales coordinators, inside sales representatives and sales operations leads.
+
+Customer contact remains a human decision.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Business Input] --> B[Lead Intake Agent]
+    B --> C[Run-scoped Workflow Context]
+    C --> D[Recency Agent]
+    D --> E[Engagement Agent]
+    E --> F[Fit and SLA Agent]
+    F --> G[Decision Agent]
+    G --> H[Deterministic Recommendation]
+    H --> I[LangGraph Conditional Routing]
+    I --> J[Controlled LLM Enhancement]
+    J --> K[Validation and Fallback]
+    K --> L[Explanation and Evidence]
+    L --> M[Audit Record]
+    M --> N[Business UI]
+```
+
+The deterministic decision remains authoritative. The LLM does not calculate priority or control routing.
+
+## Key Features
+
+- Five specialized agents with separate business responsibilities.
+- Structured input and output validation using Pydantic.
+- Deterministic lead scoring and recommendation rules.
+- LangGraph workflow orchestration and conditional routing.
+- Controlled LLM enhancement for sales-note summarization and approved intent-tag extraction.
+- Validated LLM output and deterministic fallback handling.
+- Recommendation explanations, evidence and audit references.
+- Business-facing interface with advanced technical details.
+
+## Deterministic Recommendations
+
+| Recommendation | Business condition |
+|---|---|
+| REQUEST_DATA | Mandatory lead information is incomplete |
+| FOLLOW_UP_NOW | Committed follow-up is overdue or high-priority conditions apply |
+| FOLLOW_UP_SOON | No higher-priority rule applies |
+| NURTURE | Stale contact and low engagement |
+
+## Technical Evolution
+
+1. **Deterministic MVP:** Specialized agents and transparent business rules.
+2. **LangGraph:** Existing agent responsibilities organized into graph-based orchestration.
+3. **Conditional routing:** Workflow paths selected using deterministic business conditions.
+4. **Controlled LLM:** An optional language enhancement with structured validation and fallback.
+
+The LLM does not replace the deterministic decision authority.
+
+## Demo Scenarios
+
+See [Demo Scenarios](docs/phase32/DEMO_SCENARIOS.md).
+
+1. Incomplete lead information — REQUEST_DATA.
+2. High-fit, recently engaged lead — FOLLOW_UP_NOW.
+3. Stale lead with low engagement — NURTURE.
+
+A fourth verified outcome, FOLLOW_UP_SOON, is documented in the Phase 3.1 evidence.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python, FastAPI |
+| Agent orchestration | LangGraph |
+| Data validation | Pydantic |
+| LLM integration | Gemini and OpenAI provider integration |
+| Frontend | React, Vite, TypeScript, CSS |
+| Testing | Pytest |
+| Development | Git, GitHub, Docker, Repomix |
+
+## Run Locally
+
+### Backend
+
+```powershell
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Backend API: http://127.0.0.1:8000
+
+API documentation: http://127.0.0.1:8000/docs
+
+### Frontend
+
+Open another terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Use the local frontend URL printed by Vite.
+
+Configure optional provider credentials using `backend/.env.example`.
+Keep actual credentials in `backend/.env`. Never commit secrets.
+
+## Cloud Deployment
+
+**Application URL:** Pending live deployment verification.
+
+Do not treat the repository URL as the deployed application.
+
+## Screenshots
+
+Add current application screenshots to `docs/screenshots/`.
+
+Suggested captures:
+1. Main business-facing dashboard.
+2. Lead recommendation and score/reasons.
+3. Advanced agent and decision details.
+4. Conditional workflow or LLM result.
+5. Audit information.
+
+Historical technical evidence is retained under `docs/phase2-evidence/`.
+
+## Limitations and Non-Goals
+
+- Uses seeded demonstration leads rather than verified live CRM integrations.
+- Recommendations depend on configured business rules and available input data.
+- LLM enhancement is bounded and may use deterministic fallback.
+- The system does not autonomously contact customers.
+- It does not provide automatic pricing, contracting or sales approval.
+- It is an internship demonstration and is not claimed to be production-certified.
+
+## Future Improvements
+
+- Verified CRM integration.
+- Persistent audit storage.
+- Broader business-user evaluation.
+- Additional deployment and operational monitoring.
+
+## Validation Evidence
+
+Phase 3.1 recorded four successful deterministic recommendation scenarios.
+
+Evidence: `docs/phase3-evidence/four-outcome-verification.json`
+
+Historical LLM and workflow evidence: `docs/phase2-evidence/`.
+
+## Repository
+
+https://github.com/dhanushacherian/AA007-Lead-Followup-Intelligence
+</file>
+
+</files>

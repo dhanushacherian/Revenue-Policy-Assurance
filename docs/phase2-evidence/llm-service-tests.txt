@@ -1,0 +1,18 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\LENOVO\Documents\AA007-Lead-Followup-Intelligence\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\LENOVO\Documents\AA007-Lead-Followup-Intelligence\backend
+collecting ... collected 10 items
+
+tests/test_llm_service.py::test_fallback_extracts_supported_intent_tags PASSED [ 10%]
+tests/test_llm_service.py::test_empty_notes_use_unclear_fallback PASSED  [ 20%]
+tests/test_llm_service.py::test_ambiguous_notes_use_unclear_fallback PASSED [ 30%]
+tests/test_llm_service.py::test_domain_specific_notes_extract_multiple_supported_tags PASSED [ 40%]
+tests/test_llm_service.py::test_valid_structured_output_is_accepted PASSED [ 50%]
+tests/test_llm_service.py::test_invalid_intent_tag_is_rejected PASSED    [ 60%]
+tests/test_llm_service.py::test_valid_mocked_provider_response_is_accepted PASSED [ 70%]
+tests/test_llm_service.py::test_malformed_provider_json_uses_deterministic_fallback PASSED [ 80%]
+tests/test_llm_service.py::test_provider_timeout_uses_deterministic_fallback PASSED [ 90%]
+tests/test_llm_service.py::test_provider_http_error_uses_deterministic_fallback PASSED [100%]
+
+============================= 10 passed in 0.13s ==============================
