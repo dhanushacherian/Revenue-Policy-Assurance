@@ -113,3 +113,140 @@ export async function getAuditRecord(
   return handleResponse<AuditRecord>(response);
 }
 
+
+export interface AccessGrant {
+  id: string;
+  organization_id: string;
+  scope_id: string;
+  issuer: string;
+  subject: string;
+  role: string;
+  granted_at: string;
+  revoked_at: string | null;
+}
+
+export interface MyAccessResponse {
+  issuer: string;
+  subject: string;
+  grants: Array<{
+    id: string;
+    organization_id: string;
+    scope_id: string;
+    role: string;
+  }>;
+}
+
+export interface AccessOrganization {
+  id: string;
+  name: string;
+}
+
+export interface AccessScope {
+  id: string;
+  organization_id: string;
+  name: string;
+}
+
+async function accessRequest<T>(
+  path: string,
+  token: string,
+  options: RequestInit = {},
+): Promise<T> {
+  if (!token.trim()) {
+    throw new Error("A valid OIDC access token is required.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers,
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(`Access API error ${response.status}: ${message}`);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+export function getMyAccess(token: string) {
+  return accessRequest<MyAccessResponse>("/access/me", token);
+}
+
+export function getMyOrganizations(token: string) {
+  return accessRequest<AccessOrganization[]>("/access/organizations", token);
+}
+
+export function getMyScopes(token: string, organizationId: string) {
+  return accessRequest<AccessScope[]>(
+    `/access/organizations/${encodeURIComponent(organizationId)}/scopes`,
+    token,
+  );
+}
+
+export function getScopeGrants(
+  token: string,
+  organizationId: string,
+  scopeId: string,
+) {
+  return accessRequest<AccessGrant[]>(
+    `/access/organizations/${encodeURIComponent(organizationId)}/scopes/${encodeURIComponent(scopeId)}/grants`,
+    token,
+  );
+}
+
+export function createScope(
+  token: string,
+  organizationId: string,
+  name: string,
+  authorizingScopeId: string,
+) {
+  return accessRequest<AccessScope>(
+    `/access/organizations/${encodeURIComponent(organizationId)}/scopes`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        name,
+        authorizing_scope_id: authorizingScopeId,
+      }),
+    },
+  );
+}
+
+export function createScopeGrant(
+  token: string,
+  organizationId: string,
+  scopeId: string,
+  payload: { issuer: string; subject: string; role: string },
+) {
+  return accessRequest<AccessGrant>(
+    `/access/organizations/${encodeURIComponent(organizationId)}/scopes/${encodeURIComponent(scopeId)}/grants`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function revokeScopeGrant(
+  token: string,
+  organizationId: string,
+  scopeId: string,
+  grantId: string,
+) {
+  return accessRequest<void>(
+    `/access/organizations/${encodeURIComponent(organizationId)}/scopes/${encodeURIComponent(scopeId)}/grants/${encodeURIComponent(grantId)}/revoke`,
+    token,
+    { method: "POST" },
+  );
+}

@@ -211,3 +211,30 @@ pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: any
   .audit-section .panel-heading { align-items: flex-start; flex-direction: column; }
   .footer { flex-direction: column; gap: 5px; }
 }
+
+/* P01 organization and access workspace */
+.p01-access { margin-top: 24px; }
+.access-status { border-radius: 20px; padding: 7px 11px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.access-status.pending { color: #8b6422; background: #fff8e9; border: 1px solid #f0e2c4; }
+.access-notice { margin-top: 18px; padding: 25px; }
+.access-notice h3 { color: #1b3552; font-size: 16px; }
+.access-notice p { color: #718096; font-size: 12px; line-height: 1.7; }
+.access-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 16px 0; }
+.access-identity { display: grid; grid-template-columns: 75px minmax(0, 1fr); gap: 9px 12px; font-size: 11px; }
+.access-identity dt { color: #8794a5; font-weight: 700; }
+.access-identity dd { margin: 0; color: #304963; overflow-wrap: anywhere; }
+.access-label { display: block; margin: 13px 0 6px; color: #52677f; font-size: 11px; font-weight: 700; }
+.p01-access input, .p01-access select { width: 100%; min-height: 39px; border: 1px solid #dce4ed; border-radius: 7px; padding: 9px 10px; background: #fff; color: #304963; font: inherit; font-size: 12px; }
+.p01-access input:focus, .p01-access select:focus { outline: 2px solid #91b5e7; outline-offset: 1px; }
+.access-panel { margin: 16px 0; }
+.access-table-wrap { width: 100%; overflow-x: auto; }
+.access-table { width: 100%; border-collapse: collapse; margin-top: 14px; text-align: left; font-size: 11px; }
+.access-table th, .access-table td { padding: 11px 9px; border-bottom: 1px solid #edf0f4; vertical-align: top; }
+.access-table th { color: #8290a0; font-size: 9px; letter-spacing: .5px; text-transform: uppercase; }
+.access-table td { color: #40566e; }
+.access-table td small { display: block; margin-top: 4px; color: #8a96a5; overflow-wrap: anywhere; }
+.access-submit { margin-top: 14px; }
+@media (max-width: 700px) {
+  .access-grid { grid-template-columns: 1fr; }
+  .p01-access .section-heading { align-items: flex-start; flex-direction: column; }
+}

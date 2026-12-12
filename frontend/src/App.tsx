@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import P01Access from "./P01Access";
 import {
   checkBackendHealth,
   getLeads,
@@ -12,7 +13,7 @@ import {
 } from "./api";
 import "./App.css";
 
-type View = "overview" | "prioritize";
+type View = "overview" | "prioritize" | "access";
 
 const agentGuides: Record<string, string> = {
   "Lead Intake Agent": "Checks whether essential lead information is available and valid.",
@@ -182,12 +183,14 @@ function App() {
       <nav className="main-nav" aria-label="Main navigation">
         <button className={view === "overview" ? "nav-link active" : "nav-link"} onClick={() => setView("overview")}>Overview</button>
         <button className={view === "prioritize" ? "nav-link active" : "nav-link"} onClick={() => setView("prioritize")}>Prioritize a lead</button>
+        <button className={view === "access" ? "nav-link active" : "nav-link"} onClick={() => setView("access")}>Scope &amp; Access</button>
         {result && <span className="nav-result">Latest recommendation ready</span>}
       </nav>
 
+      {view !== "access" && (<>
       <section className="welcome-section" id="top">
         <div>
-          <p className="eyebrow">AA007 · SALES OPERATIONS</p>
+          <p className="eyebrow">AA007  |  SALES OPERATIONS</p>
           <h1>Make every follow-up count.</h1>
           <p className="welcome-copy">
             Review lead signals, understand follow-up priority, and decide what your team should do next.
@@ -195,23 +198,24 @@ function App() {
         </div>
         <div className="welcome-action">
           <span className="engine-label"><span className="status-dot" /> Evidence-based prioritization</span>
-          <button className="primary-button" onClick={() => setView("prioritize")}>Prioritize a lead <span aria-hidden="true">→</span></button>
+          <button className="primary-button" onClick={() => setView("prioritize")}>Prioritize a lead <span aria-hidden="true">&rarr;</span></button>
         </div>
       </section>
 
       {error && <div className="error-banner" role="alert">{error}</div>}
+      </>)}
 
       {view === "overview" && (
         <>
           <section className="metrics-grid" aria-label="Lead overview">
             <article className="metric-card">
               <span className="metric-label">SAMPLE LEADS</span>
-              <strong>{loading ? "—" : leads.length}</strong>
+              <strong>{loading ? "-" : leads.length}</strong>
               <small>Available records to review</small>
             </article>
             <article className="metric-card">
               <span className="metric-label">COMMITTED FOLLOW-UPS</span>
-              <strong>{loading ? "—" : attentionCount}</strong>
+              <strong>{loading ? "-" : attentionCount}</strong>
               <small>Commitments evaluated by the workflow</small>
             </article>
             <article className="metric-card">
@@ -228,10 +232,10 @@ function App() {
                 <h2>Choose a lead to review</h2>
                 <p className="section-copy">Select one of the available sample records to see its business information and run prioritization.</p>
               </div>
-              <button className="secondary-button" onClick={() => setView("prioritize")}>Open lead workspace →</button>
+              <button className="secondary-button" onClick={() => setView("prioritize")}>Open lead workspace &rarr;</button>
             </div>
             {loading ? (
-              <div className="empty-state"><span className="loader" />Loading sample leads…</div>
+              <div className="empty-state"><span className="loader" />Loading sample leads...</div>
             ) : leads.length === 0 ? (
               <div className="empty-state">No sample leads are currently available. Check the backend connection and try again.</div>
             ) : (
@@ -243,8 +247,8 @@ function App() {
                       <span className={`fit-tag ${(lead.declared_fit || "unknown").toLowerCase()}`}>{lead.declared_fit || "Fit unknown"}</span>
                     </div>
                     <h3>{lead.contact?.name || "Unnamed lead"}</h3>
-                    <p>{lead.stage || "Stage not provided"} · {lead.age_days} days old</p>
-                    <span className="card-action">Review lead <span aria-hidden="true">→</span></span>
+                    <p>{lead.stage || "Stage not provided"}  |  {lead.age_days} days old</p>
+                    <span className="card-action">Review lead <span aria-hidden="true">&rarr;</span></span>
                   </button>
                 ))}
               </div>
@@ -275,7 +279,7 @@ function App() {
               <h2>Review and prioritize</h2>
               <p className="section-copy">Choose a sample lead, check the information, and run the prioritization workflow.</p>
             </div>
-            <button className="text-button" onClick={() => setView("overview")}>← Back to overview</button>
+            <button className="text-button" onClick={() => setView("overview")}>&larr; Back to overview</button>
           </div>
 
           <div className="workspace-grid">
@@ -284,13 +288,13 @@ function App() {
                 <div><p className="eyebrow">AVAILABLE RECORDS</p><h3>Lead list</h3></div>
                 <span className="count-badge">{leads.length}</span>
               </div>
-              {loading ? <p className="muted">Loading leads…</p> : leads.length === 0 ? <p className="muted">No lead records available.</p> : (
+              {loading ? <p className="muted">Loading leads...</p> : leads.length === 0 ? <p className="muted">No lead records available.</p> : (
                 <div className="lead-list">
                   {leads.map((lead) => (
                     <button className={`lead-item ${selectedLeadId === lead.lead_id ? "selected" : ""}`} key={lead.lead_id} onClick={() => selectLead(lead.lead_id)}>
                       <span className="lead-id">{lead.lead_id}</span>
                       <strong>{lead.contact?.name || "Unnamed lead"}</strong>
-                      <small>{lead.stage || "No stage"} · {lead.age_days} days old</small>
+                      <small>{lead.stage || "No stage"}  |  {lead.age_days} days old</small>
                     </button>
                   ))}
                 </div>
@@ -316,7 +320,7 @@ function App() {
                     <div><span>Declared fit</span><strong>{displayValue(selectedLead.declared_fit)}</strong></div>
                     <div><span>Last contact</span><strong>{displayValue(selectedLead.last_contact_date)}</strong></div>
                     <div className="full-width"><span>Declared need</span><strong>{displayValue(selectedLead.declared_need)}</strong></div>
-                    <div className="full-width"><span>Follow-up commitment</span><strong>{selectedLead.pending_follow_up.committed ? "Committed" : "No committed follow-up"}{selectedLead.pending_follow_up.due_at ? ` · Due ${selectedLead.pending_follow_up.due_at}` : ""}</strong></div>
+                    <div className="full-width"><span>Follow-up commitment</span><strong>{selectedLead.pending_follow_up.committed ? "Committed" : "No committed follow-up"}{selectedLead.pending_follow_up.due_at ? `  |  Due ${selectedLead.pending_follow_up.due_at}` : ""}</strong></div>
                   </div>
                   <div className="engagement-section">
                     <div className="subsection-heading"><h4>Recorded engagement</h4><span>{selectedLead.engagement_events.length} events</span></div>
@@ -327,7 +331,7 @@ function App() {
                     )}
                   </div>
                   <button className="primary-button run-button" onClick={handleRunWorkflow} disabled={running || loading || !health}>
-                    {running ? "Evaluating lead…" : "Run prioritization"} {!running && <span aria-hidden="true">→</span>}
+                    {running ? "Evaluating lead..." : "Run prioritization"} {!running && <span aria-hidden="true">&rarr;</span>}
                   </button>
                   {!health && <p className="field-note">Connect the backend before running prioritization.</p>}
                   <p className="field-note">The recommendation is based on the selected record and the existing deterministic workflow.</p>
@@ -338,13 +342,14 @@ function App() {
         </section>
       )}
 
+      {view === "prioritize" && (
       <section className="results-section">
         <div className="section-heading">
           <div><p className="eyebrow">DECISION RESULT</p><h2>Your prioritization result</h2></div>
           <span className={`result-state ${result ? "complete" : ""}`}>{running ? "IN PROGRESS" : result ? "COMPLETE" : "AWAITING RUN"}</span>
         </div>
 
-        {!result && !running && <div className="empty-state result-empty"><span className="empty-symbol">◎</span><h3>Your recommendation will appear here</h3><p>Choose a lead and run prioritization. The result will include a clear next step and the evidence behind it.</p></div>}
+        {!result && !running && <div className="empty-state result-empty"><span className="empty-symbol">*</span><h3>Your recommendation will appear here</h3><p>Choose a lead and run prioritization. The result will include a clear next step and the evidence behind it.</p></div>}
         {running && <div className="empty-state result-empty"><span className="loader" /><h3>Reviewing lead signals</h3><p>The prioritization workflow is evaluating the selected lead.</p></div>}
 
         {result && recommendation && (
@@ -355,7 +360,7 @@ function App() {
                 <h3>{recommendation.title}</h3>
                 <p>{recommendation.description}</p>
               </div>
-              <div className="score-box"><strong>{result.priority_score ?? "—"}</strong><span>Priority score</span></div>
+              <div className="score-box"><strong>{result.priority_score ?? "-"}</strong><span>Priority score</span></div>
             </article>
 
             <div className="result-grid">
@@ -394,7 +399,7 @@ function App() {
                   <div className="agent-grid">{result.agent_outputs.map(renderAgentCard)}</div>
                 </section>
                 <section className="advanced-subsection audit-section">
-                  <div className="panel-heading"><div><h3>Audit record</h3><p className="muted">Retrieve the record using the reference generated for this workflow run.</p></div><button className="secondary-button" onClick={handleLoadAudit} disabled={auditLoading}>{auditLoading ? "Retrieving…" : "Retrieve audit record"}</button></div>
+                  <div className="panel-heading"><div><h3>Audit record</h3><p className="muted">Retrieve the record using the reference generated for this workflow run.</p></div><button className="secondary-button" onClick={handleLoadAudit} disabled={auditLoading}>{auditLoading ? "Retrieving..." : "Retrieve audit record"}</button></div>
                   {auditError && <div className="error-banner" role="alert">{auditError}</div>}
                   {auditRecord && (
                     <div className="audit-result">
@@ -416,9 +421,12 @@ function App() {
           </div>
         )}
       </section>
+      )}
+
+      {view === "access" && <P01Access accessToken={import.meta.env.DEV ? "local-development-only" : null} />}
 
       <footer className="footer">
-        <span>AA007 · Lead Follow-up Prioritization Intelligence</span>
+        <span>AA007  |  Lead Follow-up Prioritization Intelligence</span>
         <span>Recommendations are evidence-based decision support; customer contact remains a human action.</span>
       </footer>
     </main>
