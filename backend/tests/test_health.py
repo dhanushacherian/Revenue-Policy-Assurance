@@ -399,3 +399,29 @@ def test_all_conditional_routes_are_recorded_in_audit():
             "node": expected_route,
             "status": "completed",
         } in trace
+
+
+def test_shared_mode_blocks_legacy_demo_routes(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "shared")
+
+    assert client.get("/leads").status_code == 404
+
+    workflow_response = client.post(
+        "/workflow/run",
+        json={
+            "lead": get_seed_leads()[0].model_dump(mode="json")
+        },
+    )
+    assert workflow_response.status_code == 404
+
+    audit_response = client.get("/audit/AUDIT-NOT-FOUND")
+    assert audit_response.status_code == 404
+
+
+def test_shared_mode_keeps_health_endpoint_public(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "shared")
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "healthy"

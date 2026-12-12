@@ -27,3 +27,14 @@ langgraph==1.2.22
 uvicorn==0.54.0
 watchfiles==1.3.0
 websockets==17.4
+
+# P01 PostgreSQL and database migrations
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.9
+
+# P01 validated environment configuration
+pydantic-settings==2.16.4
+
+# P01 OIDC JWT verification
+PyJWT[crypto]==2.10.1
