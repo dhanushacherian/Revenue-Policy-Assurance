@@ -1,0 +1,6 @@
+{
+  "auditorBeforeRevocation": "200",
+  "adminRevocationMessage": "Displayed",
+  "auditorAfterRevocation": "404",
+  "auditorTokenUnchanged": true
+}

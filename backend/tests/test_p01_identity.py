@@ -180,3 +180,31 @@ def test_jwks_connection_failure_returns_503(configured_identity, monkeypatch):
 
     assert exc.value.status_code == 503
     assert exc.value.detail == "Identity provider temporarily unavailable"
+def test_local_synthetic_token_is_accepted(monkeypatch):
+    monkeypatch.setattr(
+        identity,
+        "get_settings",
+        lambda: type("Settings", (), {"app_env": "local"})(),
+    )
+
+    actor = identity.get_current_actor(
+        credentials=bearer(identity.LOCAL_DEV_TOKEN)
+    )
+
+    assert actor.issuer == identity.LOCAL_DEV_ISSUER
+    assert actor.subject == identity.LOCAL_DEV_SUBJECT
+
+
+def test_shared_mode_rejects_local_synthetic_token(monkeypatch):
+    monkeypatch.setattr(
+        identity,
+        "get_settings",
+        lambda: type("Settings", (), {"app_env": "shared"})(),
+    )
+
+    with pytest.raises(HTTPException) as exc:
+        identity.get_current_actor(
+            credentials=bearer(identity.LOCAL_DEV_TOKEN)
+        )
+
+    assert exc.value.status_code == 401
