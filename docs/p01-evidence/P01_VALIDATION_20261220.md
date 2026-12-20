@@ -1,10 +1,10 @@
-﻿# P01 Validation Record — 2026-12-20
+# P01 Validation Record - 2026-12-20
 
 ## Repository and environment
 
 - Repository: `https://github.com/dhanushacherian/Revenue-Policy-Assurance`
 - Branch: `p01/database-foundation`
-- Validation relates to the working tree based on commit `fec35f9bfd16a563f07b9c9ea6ba14538029207a06bab14c76d0403cb8eb39a9`.
+- Validation relates to the working tree based on commit `2fd086979aab9dde0ea132d256dfe7c443df630c08172ffcccc363b1ed028f7f`.
 - Backend container image: `publication-backend`
 - Backend image ID: `sha256:455f7b88bdb663e5d5c39f86e45d14f0e191d55c3e2c6cbdd34b53c88bca720c`
 - Backend validation ran in the Linux Docker environment.
@@ -44,7 +44,7 @@ PostgreSQL restart persistence was verified against an isolated P01 test databas
 
 | Validation | Result |
 |---|---:|
-| Full backend regression suite | 62 passed in 3.14 seconds |
+| Full backend regression suite | 62 passed in 5.62 seconds |
 | Identity test suite | 11 passed in 0.66 seconds |
 | PostgreSQL constraints/integration file | 8 passed in 2.46 seconds |
 | Targeted F-05 PostgreSQL test | 1 passed in 2.74 seconds |
@@ -84,3 +84,38 @@ Recovery backups and local database backup files must remain outside the submitt
 ## Acceptance status
 
 This record documents validation evidence only. It does not imply Product Lead acceptance or P01 phase closure. The final tested commit SHA and final evidence-package SHA-256 must be recorded after final review and packaging.
+
+
+## Reproducible validation commands
+
+Commands were run from the repository root. Backend tests and compilation ran inside the Linux Docker backend container.
+
+**Full backend regression suite**
+
+`docker compose run --rm --no-deps -v "${PWD}/backend:/workspace" -w /workspace -e "PYTHONPATH=/workspace" -e "P01_POSTGRES_TEST_DATABASE_URL=postgresql+psycopg://aa007:aa007_local_only@db:5432/aa007_p01_test_20261217_run1" --entrypoint python backend -m pytest tests test_gemini_workflow.py -q -rs`
+
+Result: 62 passed in 5.62 seconds; exit code 0; 0 skipped.
+
+**Frontend lint**
+
+`docker compose run --rm --no-deps frontend npm run lint`
+
+Result: 5 files checked, 116 rules, 0 errors, 3 non-blocking warnings; exit code 0.
+
+**Python compilation**
+
+`docker compose run --rm --no-deps -v "${PWD}/backend:/workspace" -w /workspace --entrypoint python backend -m compileall -q tests/test_p01_identity.py tests/test_p01_postgres_constraints.py`
+
+Result: passed.
+
+**Compose configuration**
+
+`docker compose config -q`
+
+Result: passed.
+
+**Git whitespace check**
+
+`git diff --check`
+
+Result: passed with no whitespace errors.
