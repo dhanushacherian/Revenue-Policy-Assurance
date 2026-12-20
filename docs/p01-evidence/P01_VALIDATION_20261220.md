@@ -4,7 +4,7 @@
 
 - Repository: `https://github.com/dhanushacherian/Revenue-Policy-Assurance`
 - Branch: `p01/database-foundation`
-- Validation relates to the working tree based on commit `2fd086979aab9dde0ea132d256dfe7c443df630c08172ffcccc363b1ed028f7f`.
+- Validation relates to the working tree based on commit `9cd02f22bcaa0df32466014f196153258a9cd399c1e9fc06ec53e90f2cbcc11d`.
 - Backend container image: `publication-backend`
 - Backend image ID: `sha256:455f7b88bdb663e5d5c39f86e45d14f0e191d55c3e2c6cbdd34b53c88bca720c`
 - Backend validation ran in the Linux Docker environment.
@@ -44,7 +44,7 @@ PostgreSQL restart persistence was verified against an isolated P01 test databas
 
 | Validation | Result |
 |---|---:|
-| Full backend regression suite | 62 passed in 5.62 seconds |
+| Full backend regression suite | 62 passed in 6.23 seconds |
 | Identity test suite | 11 passed in 0.66 seconds |
 | PostgreSQL constraints/integration file | 8 passed in 2.46 seconds |
 | Targeted F-05 PostgreSQL test | 1 passed in 2.74 seconds |
@@ -94,7 +94,7 @@ Commands were run from the repository root. Backend tests and compilation ran in
 
 `docker compose run --rm --no-deps -v "${PWD}/backend:/workspace" -w /workspace -e "PYTHONPATH=/workspace" -e "P01_POSTGRES_TEST_DATABASE_URL=postgresql+psycopg://aa007:aa007_local_only@db:5432/aa007_p01_test_20261217_run1" --entrypoint python backend -m pytest tests test_gemini_workflow.py -q -rs`
 
-Result: 62 passed in 5.62 seconds; exit code 0; 0 skipped.
+Result: 62 passed in 6.23 seconds; exit code 0; 0 skipped.
 
 **Frontend lint**
 
